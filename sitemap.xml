@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
+    <loc>https://CU-F26-MDSSB-01-Concepts-Tools.github.io/Website/lectures/W13.html</loc>
+    <lastmod>2026-11-29T20:52:09.039Z</lastmod>
+  </url>
+  <url>
     <loc>https://CU-F26-MDSSB-01-Concepts-Tools.github.io/Website/lectures/W12.html</loc>
-    <lastmod>2026-11-23T13:02:43.942Z</lastmod>
+    <lastmod>2026-11-24T10:10:46.475Z</lastmod>
   </url>
   <url>
     <loc>https://CU-F26-MDSSB-01-Concepts-Tools.github.io/Website/lectures/W11.html</loc>
@@ -34,7 +38,7 @@
   </url>
   <url>
     <loc>https://CU-F26-MDSSB-01-Concepts-Tools.github.io/Website/lectures/W04.html</loc>
-    <lastmod>2026-09-28T07:41:30.810Z</lastmod>
+    <lastmod>2026-11-29T18:38:00.734Z</lastmod>
   </url>
   <url>
     <loc>https://CU-F26-MDSSB-01-Concepts-Tools.github.io/Website/lectures/W03.html</loc>
@@ -102,7 +106,7 @@
   </url>
   <url>
     <loc>https://CU-F26-MDSSB-01-Concepts-Tools.github.io/Website/material/M07.html</loc>
-    <lastmod>2026-10-27T09:34:18.513Z</lastmod>
+    <lastmod>2026-11-29T19:32:25.901Z</lastmod>
   </url>
   <url>
     <loc>https://CU-F26-MDSSB-01-Concepts-Tools.github.io/Website/material/M08.html</loc>
@@ -123,5 +127,9 @@
   <url>
     <loc>https://CU-F26-MDSSB-01-Concepts-Tools.github.io/Website/material/M12.html</loc>
     <lastmod>2026-11-23T08:37:37.700Z</lastmod>
+  </url>
+  <url>
+    <loc>https://CU-F26-MDSSB-01-Concepts-Tools.github.io/Website/material/M13.html</loc>
+    <lastmod>2026-11-29T20:53:29.951Z</lastmod>
   </url>
 </urlset>

@@ -1,5 +1,439 @@
 [
   {
+    "objectID": "lectures/W13.html#preliminary",
+    "href": "lectures/W13.html#preliminary",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "Preliminary",
+    "text": "Preliminary\n\nlibrary(tidyverse)\nlibrary(readxl)\nlibrary(tidymodels)\nlibrary(patchwork)\nlibrary(palmerpenguins)\nlibrary(openintro)\n\nToday we draw some links to mathematical concepts that are relevant for data science:\n\nLinear Algebra (Matrices)\nProbability (Basics for Data Science)\n\nRandom Variables (Probabilistic way to interprete variables in data)\nDistribution functions (an their relations to calculus)\n\n\nLearning goal: Get some anchors to fundamental concepts and showcase the hands-on learning approach."
+  },
+  {
+    "objectID": "lectures/W13.html#what-is-a-matrix",
+    "href": "lectures/W13.html#what-is-a-matrix",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "What is a matrix?",
+    "text": "What is a matrix?\n\n\n\nA matrix is a 2-dimensional array of numbers with rows and columns.\nThe numbers in it are called its elements.\n\nIsn’t that a data frame? No.\n\n\nIn a matrix, every element has the same basic data type! In a dataframe every column can be of different data type.\nIn R, a matrix is an atomic vector plus specification of the matrix dimensions.\nIn matrices, columns often do not have names.\n\n\n\n\nmatrix(data = 1:6, nrow = 2)\n\n\n\n     [,1] [,2] [,3]\n[1,]    1    3    5\n[2,]    2    4    6\n\n\n\nmatrix(data = 1:6, ncol = 2)\n\n\n\n     [,1] [,2]\n[1,]    1    4\n[2,]    2    5\n[3,]    3    6\n\n\n\nmatrix(data = 1:6, nrow = 3)\n\n\n\n     [,1] [,2]\n[1,]    1    4\n[2,]    2    5\n[3,]    3    6\n\n\n\nmatrix(data = 1:6, nrow = 3, byrow = TRUE)\n\n\n\n     [,1] [,2]\n[1,]    1    2\n[2,]    3    4\n[3,]    5    6\n\n\n\n\nNote: A matrix can also be of characters or logicals, it can also have row- and column-names."
+  },
+  {
+    "objectID": "lectures/W13.html#matrices-in-data-science",
+    "href": "lectures/W13.html#matrices-in-data-science",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "Matrices in Data Science?",
+    "text": "Matrices in Data Science?\n\n\n\nMatrices are the basic data structure for many algorithms in data science. For examples\n\nPrincipal Compontent Analysis (PCA)\nOrdinary Least Squares (OLS) regression to estimate coefficients in a linear model\n\nThe mathematical field dealing with matrices is called Linear algebra.\n\nA linear function \\(f: \\mathbb{R}^n \\to \\mathbb{R}^m\\) can be represented by an \\(m\\)-by-\\(n\\) matrix.\n\n\n\n\nxkcd.com/1838"
+  },
+  {
+    "objectID": "lectures/W13.html#matrices-and-vectors",
+    "href": "lectures/W13.html#matrices-and-vectors",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "Matrices and Vectors",
+    "text": "Matrices and Vectors\n\n\nThe elements of an \\(m\\)-by-\\(n\\) matrix \\(A\\)\n\n\nA matrix can be interpreted\n\nas \\(n\\) column vectors of length \\(m\\) and\n\\(\\downarrow\\dots\\downarrow\\)\nas \\(m\\) row vectors of length \\(n\\). \\(\\begin{array}{c}\\rightarrow \\\\[-5mm] \\vdots \\\\[-5mm]\\rightarrow\\end{array}\\)\n\n\n\n\nIn R and python, a vector is not specified as row or columns. In matrix terminology a\n\ncolumn vector is a \\(m\\)-by-1 matrix \\(\\left[\\begin{array}{c} a_{1} \\\\ \\vdots \\\\ a_{m}\\end{array}\\right]\\)\nrow vector is a 1-by-\\(n\\) matrix \\(\\left[\\begin{array}{c} a_{1}\\ \\cdots\\ a_{n}\\end{array}\\right]\\)\n\nConvention: If a vector is not specified as row or column it is usually treated as columns if that is relevant.\nConvention: Capital letters for matrices (\\(A\\)), small letters for their elements (\\(a_{ij}\\))"
+  },
+  {
+    "objectID": "lectures/W13.html#square-and-diagonal-matrices",
+    "href": "lectures/W13.html#square-and-diagonal-matrices",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "Square and Diagonal Matrices",
+    "text": "Square and Diagonal Matrices\n\n\n\nA square matrix has the same number of rows and columns, \\(n\\)-by-\\(n\\)\nA diagonal matrix is a matrix where all elements outside the main diagonal are zero.\n\\(\\left[\\begin{array}{ccc}\na_{11} &  & 0 \\\\\n& \\ddots &  \\\\\n0 &  & a_{nn} \\\\\n\\end{array}\\right]\\)\nThe identity matrix\n\\(\\left[\\begin{array}{ccc}\n1 & 0 & 0 & 0 \\\\\n0 & 1 & 0 & 0 \\\\\n0 & 0 & 1 & 0 \\\\\n0 & 0 & 0 & 1\n\\end{array}\\right]\\)\n\n\ndiag works two ways\n\ndiag(c(1, 2, 3))\n\n     [,1] [,2] [,3]\n[1,]    1    0    0\n[2,]    0    2    0\n[3,]    0    0    3\n\n\n\nD &lt;- matrix(1:9, nrow = 3)\nD\n\n     [,1] [,2] [,3]\n[1,]    1    4    7\n[2,]    2    5    8\n[3,]    3    6    9\n\ndiag(D)\n\n[1] 1 5 9\n\n\n\nD &lt;- matrix(1:9, nrow = 3)\nD\n\n     [,1] [,2] [,3]\n[1,]    1    4    7\n[2,]    2    5    8\n[3,]    3    6    9\n\ndiag(D)\n\n[1] 1 5 9"
+  },
+  {
+    "objectID": "lectures/W13.html#transposition-of-matrices",
+    "href": "lectures/W13.html#transposition-of-matrices",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "Transposition of Matrices",
+    "text": "Transposition of Matrices\n\n\n\nTransposition of a matrix is done by flipping the matrix over its diagonal.\nIn math the transpose of \\(A\\) being \\(m\\)-by-\\(n\\) is written \\(A^T\\) and is \\(n\\)-by-\\(m\\)\nIn base R the function t() transposes\n\n\n\nA &lt;- matrix(1:12, nrow = 3)\nA\n\n     [,1] [,2] [,3] [,4]\n[1,]    1    4    7   10\n[2,]    2    5    8   11\n[3,]    3    6    9   12\n\nt(A)\n\n     [,1] [,2] [,3]\n[1,]    1    2    3\n[2,]    4    5    6\n[3,]    7    8    9\n[4,]   10   11   12\n\n\n\n\n\n\nTransposes of vectors make rows to columns and vice versa\n\nWhen \\(x\\) is a row then \\(x^T\\) is a column vector\nFor Data Frames: Transposition makes every case a variables and every variable a case.\n\nInteresting behavior in R"
+  },
+  {
+    "objectID": "lectures/W13.html#matrix-and-vector-manipulation",
+    "href": "lectures/W13.html#matrix-and-vector-manipulation",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "Matrix and Vector manipulation",
+    "text": "Matrix and Vector manipulation\n\nMatrices of equal dimension and vectors of equal length are added (\\(A+B\\), \\(x+y\\)) and subtracted element-wise\n\nWe do it a lot in data science. For example: Create a new column as the sum of two existing ones\n\nMatrices and vectors can be scaled by single numbers (\\(\\alpha A\\), \\(\\alpha x\\)) (Scalar product)\n\nWe do it a lot in data science.\n\n\nThink vectorized!"
+  },
+  {
+    "objectID": "lectures/W13.html#matrix-multiplication",
+    "href": "lectures/W13.html#matrix-multiplication",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "Matrix Multiplication",
+    "text": "Matrix Multiplication\n\nMatrix multiplication \\(A\\cdot B\\) is a bit more complicated than addition and scalar multiplication.\n\nMatrix multiplication is different from multiplying numbers because \\(A\\cdot B \\neq B\\cdot A\\)\n\nYou have to think row-wise on \\(A\\) and column-wise on \\(B\\)"
+  },
+  {
+    "objectID": "lectures/W13.html#matrix-multiplication-in-r",
+    "href": "lectures/W13.html#matrix-multiplication-in-r",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "Matrix Multiplication in R",
+    "text": "Matrix Multiplication in R\n\nA &lt;- matrix(1:6, nrow = 2)\nB &lt;- matrix(7:12, nrow = 3)\nA\n\n     [,1] [,2] [,3]\n[1,]    1    3    5\n[2,]    2    4    6\n\nB\n\n     [,1] [,2]\n[1,]    7   10\n[2,]    8   11\n[3,]    9   12\n\nA %*% B\n\n     [,1] [,2]\n[1,]   76  103\n[2,]  100  136\n\nB %*% A\n\n     [,1] [,2] [,3]\n[1,]   27   61   95\n[2,]   30   68  106\n[3,]   33   75  117"
+  },
+  {
+    "objectID": "lectures/W13.html#length-and-inner-product-of-vectors",
+    "href": "lectures/W13.html#length-and-inner-product-of-vectors",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "Length and Inner Product of Vectors",
+    "text": "Length and Inner Product of Vectors\n\n\n\nThe dot product (or scalar product) of two vectors \\(x\\) and \\(y\\) is \\(x^Ty = \\sum_{i=1}^n x_i y_i\\).\n\nIn \\(A\\cdot B\\) each element of the new matrix is an inner product of a row of \\(A\\) and a column of \\(B\\).\n\nThe length of a vector \\(x\\) is \\(\\|x\\| = \\sqrt{x^Tx} = \\sqrt{\\sum_{i=1}^n x_i^2}\\).\n\nThe length of a vector is the square root of the inner product of the vector with itself.\n\nThis is the Euclidean distance (derived from Pythagorean theorem)\n\n\n\n\n\nThink of an dot product as relating the length of the vectors and their angle like this\n\n\n(In the graphic \\(x\\cdot y\\) stands for \\(x^Ty\\))"
+  },
+  {
+    "objectID": "lectures/W13.html#orthogonality-of-vectors",
+    "href": "lectures/W13.html#orthogonality-of-vectors",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "Orthogonality of Vectors",
+    "text": "Orthogonality of Vectors\n\n\n\nTwo vectors are orthogonal if their inner product is zero \\(x^Ty = 0\\).\nThis term can also be used for data!\n\nThink of palmer penguins dummy variables\n\nWhich rows are orthogonal and what does it mean?\nWhich columns are orthogonal and what does it mean?\n\n\n\n\n\nID\nsex male\nspecies Chinstrap\nspecies Gentoo\n\n\n\n\n1\n0\n1\n0\n\n\n2\n0\n1\n0\n\n\n3\n0\n0\n1\n\n\n4\n1\n0\n1\n\n\n5\n1\n0\n0\n\n\n6\n1\n0\n0\n\n\n7\n1\n1\n0"
+  },
+  {
+    "objectID": "lectures/W13.html#linear-models-in-matrix-language",
+    "href": "lectures/W13.html#linear-models-in-matrix-language",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "Linear Models in Matrix Language",
+    "text": "Linear Models in Matrix Language\nThis is the equation of a model:\naverage flipper_length_mm \\(= \\beta_0 + \\beta_1\\cdot\\) body_mass_g \\(+ \\beta_2\\cdot\\) bill_length_mm $ + _3$ bill_length_mm\nMore mathy renamed: \\(Y = \\beta_0 + \\beta_1X_1+ \\beta_2X_2 + \\beta_3X_3+ \\varepsilon\\)\nWe also add \\(\\varepsilon\\) as the unknown error the model cannot capture. (So, we do not need to write “average” \\(Y\\))\n\nFor matrix description we join \\(X_1\\), \\(X_2\\), and \\(X_3\\) as columns in the matrix \\(X\\) and put a matrix of ones as \\(X_0\\) for the intercept as another column, and the intercept \\(\\beta_0\\) and the coefficients \\(\\beta_1\\), \\(\\beta_2\\), and \\(\\beta_3\\) into a vector \\(\\beta\\).\nThe matrix form: \\(Y = X\\cdot\\beta + \\varepsilon\\)\nLet’s extract these vectors and matrices and test the matrix multiplication.\n\n\n\npenguins &lt;- na.omit(penguins)\n\npeng_fit &lt;- linear_reg() |&gt;\n  set_engine(\"lm\") |&gt;\n  fit(\n    flipper_length_mm ~ body_mass_g + bill_length_mm + bill_depth_mm,\n    data = penguins\n  )\n\nbeta &lt;- peng_fit$fit$coefficients\nbeta\n\n   (Intercept)    body_mass_g bill_length_mm  bill_depth_mm \n  156.78217410     0.01096719     0.58843506    -1.62201792 \n\nX &lt;- penguins |&gt;\n  select(body_mass_g, bill_length_mm, bill_depth_mm) |&gt;\n  mutate(intercept = 1) |&gt; # We add a column of ones for the intercept\n  select(intercept, everything()) |&gt;\n  as.matrix()\nY &lt;- matrix(penguins$flipper_length_mm, ncol = 1)\n\n# These are our predictions in computed in matrix language\nX %*% beta\n\n           [,1]\n  [1,] 190.5852\n  [2,] 193.4776\n  [3,] 186.9432\n  [4,] 184.9096\n  [5,] 186.5244\n  [6,] 190.5565\n  [7,] 199.3289\n  [8,] 187.5144\n  [9,] 186.7843\n [10,] 191.1731\n [11,] 190.0256\n [12,] 186.5731\n [13,] 197.5673\n [14,] 183.6451\n [15,] 195.0390\n [16,] 186.6305\n [17,] 188.1163\n [18,] 188.4396\n [19,] 193.2223\n [20,] 193.3901\n [21,] 188.5731\n [22,] 189.4366\n [23,] 186.6747\n [24,] 183.4610\n [25,] 193.2781\n [26,] 188.5810\n [27,] 192.0855\n [28,] 187.3452\n [29,] 192.9651\n [30,] 187.0928\n [31,] 191.1381\n [32,] 190.4935\n [33,] 190.5403\n [34,] 183.7941\n [35,] 200.2188\n [36,] 183.6104\n [37,] 193.7173\n [38,] 181.9568\n [39,] 199.0341\n [40,] 184.0437\n [41,] 200.0394\n [42,] 187.7112\n [43,] 186.7685\n [44,] 192.8001\n [45,] 189.7597\n [46,] 196.8812\n [47,] 186.1801\n [48,] 194.2842\n [49,] 179.5295\n [50,] 191.5525\n [51,] 190.2794\n [52,] 191.8540\n [53,] 182.5911\n [54,] 189.0538\n [55,] 184.9239\n [56,] 195.1156\n [57,] 190.8149\n [58,] 195.8633\n [59,] 181.7212\n [60,] 195.3852\n [61,] 188.1350\n [62,] 194.9518\n [63,] 184.4314\n [64,] 198.7156\n [65,] 185.1583\n [66,] 193.0700\n [67,] 191.1190\n [68,] 198.5902\n [69,] 189.8649\n [70,] 198.5704\n [71,] 194.1779\n [72,] 189.9769\n [73,] 190.9026\n [74,] 194.4435\n [75,] 184.3383\n [76,] 205.0243\n [77,] 189.5591\n [78,] 192.0313\n [79,] 186.5990\n [80,] 187.0911\n [81,] 188.1884\n [82,] 186.7111\n [83,] 191.4969\n [84,] 188.6603\n [85,] 187.5265\n [86,] 198.7673\n [87,] 186.3409\n [88,] 199.5297\n [89,] 186.2144\n [90,] 197.2931\n [91,] 189.6106\n [92,] 198.1961\n [93,] 181.9497\n [94,] 197.1607\n [95,] 189.1961\n [96,] 200.2876\n [97,] 186.7380\n [98,] 193.1952\n [99,] 180.9934\n[100,] 188.4204\n[101,] 192.7240\n[102,] 189.5921\n[103,] 186.4481\n[104,] 203.7526\n[105,] 194.3878\n[106,] 201.1369\n[107,] 186.5283\n[108,] 196.8695\n[109,] 189.2805\n[110,] 196.9167\n[111,] 183.7263\n[112,] 186.8806\n[113,] 186.9551\n[114,] 187.2632\n[115,] 184.7315\n[116,] 185.2354\n[117,] 190.6998\n[118,] 193.6339\n[119,] 185.1549\n[120,] 193.7231\n[121,] 186.9835\n[122,] 198.6782\n[123,] 185.4446\n[124,] 197.4046\n[125,] 186.8687\n[126,] 189.3862\n[127,] 186.8144\n[128,] 197.9193\n[129,] 188.2167\n[130,] 195.3536\n[131,] 184.1660\n[132,] 191.4293\n[133,] 189.0794\n[134,] 197.7195\n[135,] 189.9892\n[136,] 190.8849\n[137,] 183.9796\n[138,] 194.0100\n[139,] 184.3825\n[140,] 189.4297\n[141,] 196.2899\n[142,] 186.5848\n[143,] 186.9307\n[144,] 190.7935\n[145,] 190.8079\n[146,] 195.0637\n[147,] 211.8508\n[148,] 222.2780\n[149,] 211.3725\n[150,] 224.0623\n[151,] 220.4953\n[152,] 212.1479\n[153,] 212.4582\n[154,] 216.4746\n[155,] 208.7820\n[156,] 215.8229\n[157,] 209.6250\n[158,] 220.3689\n[159,] 212.3318\n[160,] 225.7391\n[161,] 206.1133\n[162,] 224.4844\n[163,] 205.1131\n[164,] 230.1718\n[165,] 213.0911\n[166,] 219.6210\n[167,] 225.6398\n[168,] 214.6373\n[169,] 208.8808\n[170,] 213.7832\n[171,] 215.6136\n[172,] 215.3492\n[173,] 222.5437\n[174,] 212.3990\n[175,] 222.2550\n[176,] 217.3760\n[177,] 210.4804\n[178,] 215.1857\n[179,] 230.6301\n[180,] 218.1495\n[181,] 218.0464\n[182,] 213.9155\n[183,] 212.4255\n[184,] 208.3212\n[185,] 218.6478\n[186,] 203.0071\n[187,] 222.5293\n[188,] 208.3756\n[189,] 213.7325\n[190,] 221.5760\n[191,] 213.6311\n[192,] 207.0721\n[193,] 219.9309\n[194,] 217.5628\n[195,] 215.8777\n[196,] 214.3615\n[197,] 220.5769\n[198,] 208.2192\n[199,] 216.7685\n[200,] 214.5266\n[201,] 213.6670\n[202,] 207.1685\n[203,] 214.0617\n[204,] 207.4873\n[205,] 222.4904\n[206,] 207.1166\n[207,] 217.9259\n[208,] 209.3833\n[209,] 225.2332\n[210,] 212.2457\n[211,] 221.3493\n[212,] 223.2427\n[213,] 210.8923\n[214,] 223.1535\n[215,] 212.6144\n[216,] 213.6180\n[217,] 215.7740\n[218,] 217.1679\n[219,] 211.3011\n[220,] 223.0376\n[221,] 212.1493\n[222,] 226.2155\n[223,] 213.0898\n[224,] 222.0331\n[225,] 212.8783\n[226,] 222.1427\n[227,] 212.8125\n[228,] 219.0883\n[229,] 212.9132\n[230,] 220.0300\n[231,] 209.4123\n[232,] 222.0624\n[233,] 215.4897\n[234,] 220.7333\n[235,] 214.6902\n[236,] 218.9848\n[237,] 212.1309\n[238,] 221.7599\n[239,] 212.3148\n[240,] 218.2384\n[241,] 214.2364\n[242,] 214.1634\n[243,] 212.6286\n[244,] 217.6657\n[245,] 214.1819\n[246,] 223.5177\n[247,] 213.9768\n[248,] 221.6636\n[249,] 218.5260\n[250,] 209.0221\n[251,] 222.8963\n[252,] 209.7281\n[253,] 220.9130\n[254,] 216.6794\n[255,] 225.5510\n[256,] 208.7219\n[257,] 220.9673\n[258,] 209.0789\n[259,] 227.4107\n[260,] 225.0243\n[261,] 216.3481\n[262,] 214.3170\n[263,] 224.0350\n[264,] 216.4030\n[265,] 219.2534\n[266,] 193.4955\n[267,] 197.3466\n[268,] 195.8564\n[269,] 191.8247\n[270,] 196.5295\n[271,] 197.8279\n[272,] 190.0317\n[273,] 198.5751\n[274,] 198.7079\n[275,] 195.2694\n[276,] 197.0067\n[277,] 195.6785\n[278,] 196.9563\n[279,] 202.4394\n[280,] 195.2626\n[281,] 199.1237\n[282,] 190.1318\n[283,] 202.6181\n[284,] 191.7528\n[285,] 204.4681\n[286,] 193.1528\n[287,] 194.2244\n[288,] 187.0819\n[289,] 196.7652\n[290,] 191.4197\n[291,] 202.0763\n[292,] 193.9415\n[293,] 196.7667\n[294,] 195.7923\n[295,] 205.3119\n[296,] 189.0187\n[297,] 202.0963\n[298,] 191.4431\n[299,] 201.2639\n[300,] 195.3398\n[301,] 200.2550\n[302,] 197.3325\n[303,] 206.4476\n[304,] 187.0657\n[305,] 205.3377\n[306,] 197.3066\n[307,] 195.6128\n[308,] 194.6865\n[309,] 194.3668\n[310,] 198.0038\n[311,] 205.4714\n[312,] 194.5171\n[313,] 200.9829\n[314,] 192.3982\n[315,] 198.3298\n[316,] 194.9507\n[317,] 199.5298\n[318,] 195.0946\n[319,] 199.0792\n[320,] 190.4699\n[321,] 194.8414\n[322,] 192.0973\n[323,] 197.9310\n[324,] 197.5030\n[325,] 190.8070\n[326,] 199.0130\n[327,] 197.5879\n[328,] 196.1296\n[329,] 201.3697\n[330,] 190.3090\n[331,] 197.8490\n[332,] 200.8218\n[333,] 197.3910\n\n# They are the same as the fitted values\npeng_fit$fit$fitted.values\n\n       1        2        3        4        5        6        7        8 \n190.5852 193.4776 186.9432 184.9096 186.5244 190.5565 199.3289 187.5144 \n       9       10       11       12       13       14       15       16 \n186.7843 191.1731 190.0256 186.5731 197.5673 183.6451 195.0390 186.6305 \n      17       18       19       20       21       22       23       24 \n188.1163 188.4396 193.2223 193.3901 188.5731 189.4366 186.6747 183.4610 \n      25       26       27       28       29       30       31       32 \n193.2781 188.5810 192.0855 187.3452 192.9651 187.0928 191.1381 190.4935 \n      33       34       35       36       37       38       39       40 \n190.5403 183.7941 200.2188 183.6104 193.7173 181.9568 199.0341 184.0437 \n      41       42       43       44       45       46       47       48 \n200.0394 187.7112 186.7685 192.8001 189.7597 196.8812 186.1801 194.2842 \n      49       50       51       52       53       54       55       56 \n179.5295 191.5525 190.2794 191.8540 182.5911 189.0538 184.9239 195.1156 \n      57       58       59       60       61       62       63       64 \n190.8149 195.8633 181.7212 195.3852 188.1350 194.9518 184.4314 198.7156 \n      65       66       67       68       69       70       71       72 \n185.1583 193.0700 191.1190 198.5902 189.8649 198.5704 194.1779 189.9769 \n      73       74       75       76       77       78       79       80 \n190.9026 194.4435 184.3383 205.0243 189.5591 192.0313 186.5990 187.0911 \n      81       82       83       84       85       86       87       88 \n188.1884 186.7111 191.4969 188.6603 187.5265 198.7673 186.3409 199.5297 \n      89       90       91       92       93       94       95       96 \n186.2144 197.2931 189.6106 198.1961 181.9497 197.1607 189.1961 200.2876 \n      97       98       99      100      101      102      103      104 \n186.7380 193.1952 180.9934 188.4204 192.7240 189.5921 186.4481 203.7526 \n     105      106      107      108      109      110      111      112 \n194.3878 201.1369 186.5283 196.8695 189.2805 196.9167 183.7263 186.8806 \n     113      114      115      116      117      118      119      120 \n186.9551 187.2632 184.7315 185.2354 190.6998 193.6339 185.1549 193.7231 \n     121      122      123      124      125      126      127      128 \n186.9835 198.6782 185.4446 197.4046 186.8687 189.3862 186.8144 197.9193 \n     129      130      131      132      133      134      135      136 \n188.2167 195.3536 184.1660 191.4293 189.0794 197.7195 189.9892 190.8849 \n     137      138      139      140      141      142      143      144 \n183.9796 194.0100 184.3825 189.4297 196.2899 186.5848 186.9307 190.7935 \n     145      146      147      148      149      150      151      152 \n190.8079 195.0637 211.8508 222.2780 211.3725 224.0623 220.4953 212.1479 \n     153      154      155      156      157      158      159      160 \n212.4582 216.4746 208.7820 215.8229 209.6250 220.3689 212.3318 225.7391 \n     161      162      163      164      165      166      167      168 \n206.1133 224.4844 205.1131 230.1718 213.0911 219.6210 225.6398 214.6373 \n     169      170      171      172      173      174      175      176 \n208.8808 213.7832 215.6136 215.3492 222.5437 212.3990 222.2550 217.3760 \n     177      178      179      180      181      182      183      184 \n210.4804 215.1857 230.6301 218.1495 218.0464 213.9155 212.4255 208.3212 \n     185      186      187      188      189      190      191      192 \n218.6478 203.0071 222.5293 208.3756 213.7325 221.5760 213.6311 207.0721 \n     193      194      195      196      197      198      199      200 \n219.9309 217.5628 215.8777 214.3615 220.5769 208.2192 216.7685 214.5266 \n     201      202      203      204      205      206      207      208 \n213.6670 207.1685 214.0617 207.4873 222.4904 207.1166 217.9259 209.3833 \n     209      210      211      212      213      214      215      216 \n225.2332 212.2457 221.3493 223.2427 210.8923 223.1535 212.6144 213.6180 \n     217      218      219      220      221      222      223      224 \n215.7740 217.1679 211.3011 223.0376 212.1493 226.2155 213.0898 222.0331 \n     225      226      227      228      229      230      231      232 \n212.8783 222.1427 212.8125 219.0883 212.9132 220.0300 209.4123 222.0624 \n     233      234      235      236      237      238      239      240 \n215.4897 220.7333 214.6902 218.9848 212.1309 221.7599 212.3148 218.2384 \n     241      242      243      244      245      246      247      248 \n214.2364 214.1634 212.6286 217.6657 214.1819 223.5177 213.9768 221.6636 \n     249      250      251      252      253      254      255      256 \n218.5260 209.0221 222.8963 209.7281 220.9130 216.6794 225.5510 208.7219 \n     257      258      259      260      261      262      263      264 \n220.9673 209.0789 227.4107 225.0243 216.3481 214.3170 224.0350 216.4030 \n     265      266      267      268      269      270      271      272 \n219.2534 193.4955 197.3466 195.8564 191.8247 196.5295 197.8279 190.0317 \n     273      274      275      276      277      278      279      280 \n198.5751 198.7079 195.2694 197.0067 195.6785 196.9563 202.4394 195.2626 \n     281      282      283      284      285      286      287      288 \n199.1237 190.1318 202.6181 191.7528 204.4681 193.1528 194.2244 187.0819 \n     289      290      291      292      293      294      295      296 \n196.7652 191.4197 202.0763 193.9415 196.7667 195.7923 205.3119 189.0187 \n     297      298      299      300      301      302      303      304 \n202.0963 191.4431 201.2639 195.3398 200.2550 197.3325 206.4476 187.0657 \n     305      306      307      308      309      310      311      312 \n205.3377 197.3066 195.6128 194.6865 194.3668 198.0038 205.4714 194.5171 \n     313      314      315      316      317      318      319      320 \n200.9829 192.3982 198.3298 194.9507 199.5298 195.0946 199.0792 190.4699 \n     321      322      323      324      325      326      327      328 \n194.8414 192.0973 197.9310 197.5030 190.8070 199.0130 197.5879 196.1296 \n     329      330      331      332      333 \n201.3697 190.3090 197.8490 200.8218 197.3910"
+  },
+  {
+    "objectID": "lectures/W13.html#estimation-of-parameters",
+    "href": "lectures/W13.html#estimation-of-parameters",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "Estimation of parameters",
+    "text": "Estimation of parameters\nWe do not derive it here, but as a pointer to study more relations between data manipulation and matrix thinking:\nThe coefficients-vector \\(\\beta\\) has the following relation\n\\(X^TX \\cdot \\beta = X^T\\cdot Y\\)\nThis is the classical form of a systems of linear equations where we want to know \\(x\\) in an equation \\(Ax = b\\).\nWe can solve this in R and can compare it to the coefficients\n\nt(X) %*% X\n\n               intercept body_mass_g bill_length_mm bill_depth_mm\nintercept          333.0     1400950        14649.6       5715.90\nbody_mass_g    1400950.0  6109136250     62493450.0   23798630.00\nbill_length_mm   14649.6    62493450       654405.7     250640.99\nbill_depth_mm     5715.9    23798630       250641.0      99400.11\n\nt(X) %*% Y\n\n                    [,1]\nintercept          66922\nbody_mass_g    284815600\nbill_length_mm   2960705\nbill_depth_mm    1143413\n\nsolve(t(X) %*% X, t(X) %*% Y)\n\n                       [,1]\nintercept      156.78217410\nbody_mass_g      0.01096719\nbill_length_mm   0.58843506\nbill_depth_mm   -1.62201792\n\n# Our original coefficients\nbeta\n\n   (Intercept)    body_mass_g bill_length_mm  bill_depth_mm \n  156.78217410     0.01096719     0.58843506    -1.62201792"
+  },
+  {
+    "objectID": "lectures/W13.html#summary-matrices-in-data-science",
+    "href": "lectures/W13.html#summary-matrices-in-data-science",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "Summary Matrices in Data Science",
+    "text": "Summary Matrices in Data Science\n\nKnowledge in linear algebra can be gained by practice with our computational tools.\nStudying linear algebra helps to understand the mathematical background of data science methods.\n\n\nThree fundamental matrix operations in data science:\n\nSolving Linear Systems of the type \\(Ax = b\\) is a fundamental matrix operation, e.g. for fitting linear models.\nSolving the Eigenvalue Problem \\(Ax = \\lambda x\\) (\\(\\lambda\\) is one number) is another fundamental one that appears in PCA. PCA is the eigen-decomposition of the correlation matrix.\nFinally, every matrix can be decomposed via the Singular Value Decomposition (SVD) \\(A = U\\Sigma V^T\\) where \\(U\\) and \\(V\\) are orthogonal matrices and \\(\\Sigma\\) is a diagonal matrix with singular values on the diagonal. SVD is used in recommender systems or for dimensionality reduction."
+  },
+  {
+    "objectID": "lectures/W13.html#probability-topics-for-data-science",
+    "href": "lectures/W13.html#probability-topics-for-data-science",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "Probability Topics for Data Science",
+    "text": "Probability Topics for Data Science\n\nThe concept of probability and the relation to statistics and data\n\nProbability: Given a probabilistic model, what data will we see?\nWhat footprints does the animal leave?\n\nStatistics: Given data, what probabilistic model could produce it?\nWhat animal could have left these footprints?\n\nProbabilistic simulations\n\nResampling: Bootstrapping (p-values, confidence intervals), cross-validation\n\nThe confusion matrix: Conditional probabilities and Bayes’ theorem\n\nSensitivity, specificity, positive and negative predictive value\n\nRandom variables: A probabilistic view on variables in a data frame\n\nModeling distributions of variables: The concepts of discrete and continuous probability distributions.\n\nThe central limit theorem or why the normal distribution is so important."
+  },
+  {
+    "objectID": "lectures/W13.html#sample-space-atomic-events-events",
+    "href": "lectures/W13.html#sample-space-atomic-events-events",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "Sample space, atomic events, events",
+    "text": "Sample space, atomic events, events\nSpeaking precisely about probability you need to know sample space and events. The sample space \\(S\\) is a set of atomic events.\nExamples for sample spaces:\n\nCoin toss: Atomic events \\(H\\) (HEADS) and \\(T\\) (TAILS), sample space \\(S = \\{H,T\\}\\).\n\nTwo successive coin tosses: Atomic events \\(HH\\), \\(HT\\), \\(TH\\), \\(TT\\); sample space \\(S = \\{HH,HT, TH, TT\\}\\). Important: Atomic events are not just \\(H\\) and \\(T\\).\nSelection person from a group of \\(N\\) individuals labeled \\(1,\\dots,N\\), sample space \\(S = \\{1,\\dots,N\\}\\).\nCOVID-19 Rapid Test + PCR Test for confirmation: Atomic events true positive \\(TP\\) (positive test confirmed), false positive \\(FP\\) (positive test not confirmed), false negative \\(FN\\) (negative test not confirmed), true negative \\(TN\\) (negative test confirmed), sample space \\(S = \\{TP, FP, FN, TN\\}\\).\n\n\nAn event \\(A\\) is a subset of the sample space \\(A \\subset S\\)."
+  },
+  {
+    "objectID": "lectures/W13.html#example-events",
+    "href": "lectures/W13.html#example-events",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "Example events",
+    "text": "Example events\nCoin Toss \\(S = \\{H,T\\}\\): The 4 events are the two atomic events, the whole sample space and the empty set \\(\\{\\} = \\emptyset \\subset \\{H,T\\}\\). Interpretation:\n\n\\(\\{H,T\\}\\) = “The coin comes up HEAD or TAIL.” (Sure event \\(\\to\\) Will have prob. 1)\nEvent \\(\\{\\}\\) = “The coin comes up neither HEADS nor TAILS.” (Impossible event \\(\\to\\) Will have prob. 0)\n\n\nTwo Successive Coin Tosses \\(S = \\{HH, HT, TH, TT\\}\\):\n\nEvent \\(\\{HH, TH\\}\\) = “The first toss comes up HEAD or TAIL and the second is HEADS.”\n\nEvent \\(\\{HT, TH, HH\\}\\) = “We have HEAD once or twice no matter which coin(s).”\nThe event \\(\\{TT, HH\\}\\) = “Both coins show the same side.”"
+  },
+  {
+    "objectID": "lectures/W13.html#example-events-1",
+    "href": "lectures/W13.html#example-events-1",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "Example Events",
+    "text": "Example Events\nSelection Person from a Group:\nEvent \\(\\{2,5,6\\}\\) = “The selected person is either 2, 5, or 6.” (Not all three people which is a different random variable!)\n\nCOVID-19 Rapid Test + PCR Test for confirmation:\n\nEvent \\(\\{TP, FP\\}\\) = “The test is positive.”\nEvent \\(\\{TN, FP\\}\\) = “The person does not have COVID-19.”\nEvent \\(\\{TP, TN\\}\\) = “The rapid test delivers the correct result.”"
+  },
+  {
+    "objectID": "lectures/W13.html#the-probability-function",
+    "href": "lectures/W13.html#the-probability-function",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "The probability function",
+    "text": "The probability function\n\nThe set of all events is the set of all subsets of a sample space \\(S\\).\nA sample space with \\(n\\) atomic events implies a set of all events with \\(2^n\\) elements! This is HUGE.\n\nFor a set of all events a function\n\\(\\text{Pr}: \\text{Set of all subsets of $S$} \\to \\mathbb{R}\\)\nis a probability function when\n\nThe probability of any event is between 0 and 1.\nThe probability of the the sure event \\(S\\) is 1. \\(\\text{Pr}(S) = 1\\).\nFor events \\(A_1, A_2, \\dots, A_n\\) which are pairwise disjoint we can sum up their probabilities: \\(\\text{Pr}(A_1 \\cup A_2\\cup\\dots\\cup A_n) = \\text{Pr}(A_1) + \\text{Pr}(A_2) + \\dots + \\text{Pr}(A_n)\\)\n\nThis captures the essence of how we think about probabilities mathematically. Most important: We can only easily add probabilities when they do not share atomic events."
+  },
+  {
+    "objectID": "lectures/W13.html#example-probability-function",
+    "href": "lectures/W13.html#example-probability-function",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "Example Probability Function",
+    "text": "Example Probability Function\nExample coin tosses: We can define a probability function \\(\\text{Pr}\\) by assigning the same probability to each atomic event.\n\n\\(\\text{Pr}(\\{H\\}) = \\text{Pr}(\\{T\\}) = 1/2\\)\n\\(\\text{Pr}(\\{HH\\}) = \\text{Pr}(\\{HT\\}) = \\text{Pr}(\\{TH\\}) = \\text{Pr}(\\{TT\\}) = 1/4\\)\n\n\nThe probability of one or zero HEADs is \\(\\text{Pr}(\\{HT, TH, TT\\}) = \\text{Pr}(\\{HT\\}) + \\text{Pr}(\\{TH\\}) + \\text{Pr}(\\{TT\\}) = \\frac{3}{4}\\)."
+  },
+  {
+    "objectID": "lectures/W13.html#basic-probability-rules",
+    "href": "lectures/W13.html#basic-probability-rules",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "Basic probability rules",
+    "text": "Basic probability rules\n\n\n\nThe probability of an event is the sum the probabilities of its atomic events.\n\n\\(\\text{Pr}(\\emptyset) = 0\\)\n\n\n\nFor any events \\(A,B \\subset S\\) it holds\n\n\\(\\text{Pr}(A \\cup B) = \\text{Pr}(A) + \\text{Pr}(B) - \\text{Pr}(A \\cap B)\\)\n\\(\\text{Pr}(A \\cap B) = \\text{Pr}(A) + \\text{Pr}(B) - \\text{Pr}(A \\cup B)\\)\n\\(\\text{Pr}(A^c) = 1 - \\text{Pr}(A)\\)"
+  },
+  {
+    "objectID": "lectures/W13.html#conditional-probability",
+    "href": "lectures/W13.html#conditional-probability",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "Conditional probability",
+    "text": "Conditional probability\n\n\nDefinition: The conditional probability of an event \\(A\\) given an event \\(B\\) (write “\\(A | B\\)”) is defined as\n\\[\\text{Pr}(A|B) = \\frac{\\text{Pr}(A \\cap B)}{\\text{Pr}(B)}\\]\n\n\n\nWe want to know the probability of \\(A\\) given that we know that \\(B\\) has happened (or is happening for sure).\n\nTwo coin flips: \\(A\\) = “first coin is HEAD”, \\(B\\) = “one or zero HEADS in total”.\nWhat is \\(\\text{Pr}(A|B)\\)?\n\n\nSolution: \\(A = \\{HH, HT\\}\\), \\(B = \\{TT, HT, TH\\}\\) \\(\\Rightarrow\\) \\(A \\cap B = \\{HT\\}\\)\n\\(\\Rightarrow\\) \\(\\text{Pr}(A\\cap B) = \\frac{1}{4}\\), \\(\\text{Pr}(B) = \\frac{3}{4}\\)\n\\(\\Rightarrow\\) \\(\\text{Pr}(A|B) = \\frac{1/4}{3/4} = \\frac{1}{3}\\)"
+  },
+  {
+    "objectID": "lectures/W13.html#more-examples-of-conditional-probability",
+    "href": "lectures/W13.html#more-examples-of-conditional-probability",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "More examples of conditional probability",
+    "text": "More examples of conditional probability\nCOVID-19 Example: What is the probability that a random person in the tested sample has COVID-19 (event \\(P\\) “positive”) given that she has a positive test result (event \\(PP\\) “predicted positive”)?\n\\[\\text{Pr}(P|PP) = \\frac{\\text{Pr}(P \\cap PP)}{\\text{Pr}(PP)}\\]\n\nDefinition p-value: Probability of observed or more extreme outcome given that the null hypothesis (\\(H_0\\)) is true.\n\\[\\text{p-value} = \\text{Pr}(\\text{observed or more extreme outcome for test-statistic} | H_0)\\]"
+  },
+  {
+    "objectID": "lectures/W13.html#confusion-matrix",
+    "href": "lectures/W13.html#confusion-matrix",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "Confusion Matrix",
+    "text": "Confusion Matrix\nConfusion matrix of statistical classification, large version:"
+  },
+  {
+    "objectID": "lectures/W13.html#probabilities-in-confusion-matrix",
+    "href": "lectures/W13.html#probabilities-in-confusion-matrix",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "4 probabilities in confusion matrix",
+    "text": "4 probabilities in confusion matrix\n\n\n\n\nSensitivity and Specificity\n\\(\\to \\atop \\ \\) Sensitivity is the true positive rate: TP / (TP + FN)\n\\(\\ \\atop \\to\\) Specificity is the true negative rate: TN / (TN + FP)\nPositive/negative predictive value\n\\(\\scriptsize\\downarrow \\ \\) Positive predictive value: TP / (TP + FP)\n\\(\\scriptsize\\ \\downarrow\\) Negative predictive value: TN / (TN + FN)\n\n\nSensitivity: \\(\\text{Pr}(PP|P)\\) positive test given the person has condition\nSpecificity: \\(\\text{Pr}(PN|N)\\) negative test given the person does not have condition\n\n\nPositive predictive value: \\(\\text{Pr}(P|PP)\\) having the condition given the test is positive\nNegative predictive value: \\(\\text{Pr}(N|PN)\\) not having the condition given the test is negative"
+  },
+  {
+    "objectID": "lectures/W13.html#prevalence",
+    "href": "lectures/W13.html#prevalence",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "Prevalence",
+    "text": "Prevalence\n\nThe rate (or probability) of the positive conditions in the population is also called Prevalence:\n\n\\[\\text{Pr}(P) = \\frac{P}{N} = \\frac{TP + FN}{N}\\]\n\nSensitivity and Specificity are properties of the test (or classifier) and are independent of the prevalence of the condition in the population of interest.\nThe Positive/Negative Predictive Values are not!"
+  },
+  {
+    "objectID": "lectures/W13.html#how-the-positive-predictive-value-ppv-depends-on-prevalence",
+    "href": "lectures/W13.html#how-the-positive-predictive-value-ppv-depends-on-prevalence",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "How the positive predictive value (PPV) depends on prevalence",
+    "text": "How the positive predictive value (PPV) depends on prevalence\nPPV answers the question: Given my test is positive, what is the probability that I have it?\n\nWe assume a test with sensitivity 0.9 and specificity 0.99. \\(N = 1000\\) people were tested.\n\n\n\n\n\n \nPP\nPN\n\n\n\n\nP\nTP\nFN\n\n\nN\nFP\nTN\n\n\n\nSensitivity = TP / P\nSpecificity = TN / N\nPPV = TP / PP\nPrevalence = P / N\n\n\nPrevalence = 0.1\n\\(P\\) = 100 \\(N\\) = 900\n\n\n\n \nPP\nPN\n\n\n\n\nP\n90\n10\n\n\nN\n9\n891\n\n\n\nPPV = 90 / (90 + 9) = 0.909\nFrom the positive tests 90.9% have COVID-19.\n\n\n\nPrevalence = 0.01\n\\(P\\) = 10 \\(N\\) = 990\n\n\n\n \nPP\nPN\n\n\n\n\nP\n9\n1\n\n\nN\n9.9\n980.1\n\n\n\nPPV = 9 / (9 + 9.9) = 0.476\nFrom the positive tests only 47.6% have COVID-19!"
+  },
+  {
+    "objectID": "lectures/W13.html#how-to-think-about-random-variables",
+    "href": "lectures/W13.html#how-to-think-about-random-variables",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "How to think about random variables",
+    "text": "How to think about random variables\nIn statistics (that means, in data):\nA theoretical assumption about a numerical variable in a data frame.\n\nIn probability (that means, in theory):\nA mapping of events (subsets of a sample space of atomic events) to numerical values.\n\n\nWhy?\nFor random variables we can:\n\nConceptualize meaningful values to random events like payoffs, costs, or grades\nCompute probabilities of these numerical values\nCompute the expected value of a numerical variable\nTheorize about their distribution and their distribution and density functions (e.g. binomial, normal, lognormal, etc.)"
+  },
+  {
+    "objectID": "lectures/W13.html#random-variable-mathematically",
+    "href": "lectures/W13.html#random-variable-mathematically",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "Random variable mathematically",
+    "text": "Random variable mathematically\nA random variable is\n\na function \\(X: S \\to \\mathbb{R}\\) from a sample space \\(S\\) to the real numbers \\(\\mathbb{R}\\),\nwhich assigns a value to each atomic event in the sample space.\n\nTogether with a probability function \\(\\text{Pr}: \\mathcal{F}(S)\\to [0,1]\\) probabilities can be assigned to values of the random variable (see the probability mass function in explained later).\n\n\nFun fact: The random variable is neither random nor a variable but a function."
+  },
+  {
+    "objectID": "lectures/W13.html#examples-of-random-variables",
+    "href": "lectures/W13.html#examples-of-random-variables",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "Examples of random variables",
+    "text": "Examples of random variables\n3 random processes spaces and an example of a random variable \\(X\\):\nTwo coin tosses:\nSample space: \\(\\{HH, HT, TH, TT\\}\\)\nWe define \\(X\\) as the number of HEADS.\nValues of \\(X\\): \\(HH \\to 2\\), \\(HT \\to 1\\), \\(TH \\to 1\\), and \\(TT \\to 0\\).\n\n62 randomly selected organ donations:\nSample space: All possibilities to select 62 organ donations\nWe define \\(X\\) to be the number of complications (compare Hypothesis Testing material).\nValues of \\(X\\): 0, 1, 2,…, 61, 62\n\n\nSelect a random palmer penguin:\nWe define \\(X\\) as its flipper length.\nSample space: All penguins in dataset\nValues of \\(X\\): flipper_length_mm\n\n\nSummary: A random variable is a way to look at a numerical aspect of a sample space. It often simplfies because more atomic events may be mapped to the same number."
+  },
+  {
+    "objectID": "lectures/W13.html#discrete-vs.-continuous",
+    "href": "lectures/W13.html#discrete-vs.-continuous",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "Discrete vs. continuous",
+    "text": "Discrete vs. continuous\nA random variable \\(X\\) can be either\nDiscrete: \\(X\\) can take only a finite number of possible numeric values. Or:\nContinuous: \\(X\\) can take values from an infinite set of real numbers (for example an interval or all positive real numbers)\n\nAre these random variables discrete or continuous?\n\nNumber of HEADs of two coin tosses: Discrete\nNumber of complications in 62 organ donations: Discrete\nFlipper length of a random row in palmer penguins data frame: Discrete\nFlipper length of a random penguin in the world: Continuous\n\n\n\nFor working with data: Every data frame is finite, so every random variable built on a dataset is technically discrete. However, some can be considered continuous because of their continuous nature. (In variables of continuous nature, many or all values are unique.)"
+  },
+  {
+    "objectID": "lectures/W13.html#probability-mass-function-pmf",
+    "href": "lectures/W13.html#probability-mass-function-pmf",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "Probability mass function (pmf)",
+    "text": "Probability mass function (pmf)\nFor\n\na discrete random variable \\(X\\) and\na probability function \\(\\text{Pr}\\)\n\nthe probability mass function \\(f_X: \\mathbb{R} \\to [0,1]\\) is defined as\n\\[f_X(x) = \\text{Pr}(X=x),\\]\nwhere \\(\\text{Pr}(X=x)\\) is an abbreviation for \\(\\text{Pr}(\\{a\\in S\\text{ for which } X(a) = x\\})\\)."
+  },
+  {
+    "objectID": "lectures/W13.html#example-roll-two-dice",
+    "href": "lectures/W13.html#example-roll-two-dice",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "Example: Roll two dice 🎲 🎲",
+    "text": "Example: Roll two dice 🎲 🎲\nRandom variable: The sum of both dice.\n\nEvents: All 36 combinations of rolls 1+1, 1+2, 1+3, 1+4, 1+5, 1+6, 2+1, 2+2, 2+3, 2+4, 2+5, 2+6, 3+1, 3+2, 3+3, 3+4, 3+5, 3+6, 4+1, 4+2, 4+3, 4+4, 4+5, 4+6, 5+1, 5+2, 5+3, 5+4, 5+5, 5+6, 6+1, 6+2, 6+3, 6+4, 6+5, 6+6\n\n\nPossible values of the random variable:  2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 (These are numbers.)\n\n\nProbability mass function: (Assuming each number has probability of \\(\\frac{1}{6}\\) for each die.)\n\n\n\\(\\text{Pr}(2) = \\text{Pr}(12) = \\frac{1}{36}\\)\n\\(\\text{Pr}(3) = \\text{Pr}(11) = \\frac{2}{36}\\)\n\\(\\text{Pr}(4) = \\text{Pr}(10) = \\frac{3}{36}\\)\n\\(\\text{Pr}(5) = \\text{Pr}(9) = \\frac{4}{36}\\)\n\\(\\text{Pr}(6) = \\text{Pr}(8) = \\frac{5}{36}\\)\n\\(\\text{Pr}(7) = \\frac{6}{36}\\)\n\n\ntibble(\n      Value = 0:15,\n      pmf = c(0, 0, 1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1, 0, 0, 0) / 36\n) |&gt;\n      ggplot(aes(Value, pmf)) +\n      geom_line() +\n      geom_point() +\n      theme_minimal(base_size = 20)"
+  },
+  {
+    "objectID": "lectures/W13.html#expected-value",
+    "href": "lectures/W13.html#expected-value",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "Expected value",
+    "text": "Expected value\n\nFor a discrete random variable \\(X\\), there is only a finite set of number \\(X\\) can take: \\(\\{x_1,\\dots,x_k\\}\\).\n\nSo, the probability mass function has maximally \\(k\\) positive probabilities: \\(p_1,\\dots,p_k\\)\nRecall \\(p_i = f_X(x_i) = \\text{Pr}(X=x_i) = \\text{Pr}(\\{a \\in S \\text{ for which } X(a) = x_i \\})\\).\n\nThe expected value of \\(X\\) is defined as \\(E(X) = \\sum_{i=1}^k p_i x_i = p_1x_1 + \\dots + p_kx_k.\\)\nThink of \\(E(X)\\) as the probability weighted arithmetic mean of all possible values of \\(X\\).\n\nExamples: \\(X\\) one roll of a die 🎲.\n\\(E(X) = 1\\cdot\\frac{1}{6} + 2\\cdot\\frac{1}{6} + 3\\cdot\\frac{1}{6} + 4\\cdot\\frac{1}{6} + 5\\cdot\\frac{1}{6} + 6\\cdot\\frac{1}{6} = \\frac{21}{6} = 3.5\\)\n\\(X\\) sum of two die rolls 🎲🎲.\n\\(E(X) = 2\\cdot\\frac{1}{36} + 3\\cdot\\frac{2}{36} + 4\\cdot\\frac{3}{36} + 5\\cdot\\frac{4}{36} + \\dots + 10\\cdot\\frac{3}{36} + 11\\cdot\\frac{2}{36} + 12\\cdot\\frac{1}{36} = 7\\)\n\\(X\\) flipper length in penguins from Palmer penguins: \\(E(X) = 200.966967\\)\nmean(penguins$flipper_length_mm, na.rm = TRUE)"
+  },
+  {
+    "objectID": "lectures/W13.html#distributions-of-random-variables",
+    "href": "lectures/W13.html#distributions-of-random-variables",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "Distributions of Random Variables",
+    "text": "Distributions of Random Variables\n\nThe distribution of a random variable \\(X\\) is a table, graph, or formula that gives the probabilities of all its possible values.\n\n\n\n\nType of Random Variable\nTable\nGraph\nFormula\n\n\n\n\nDiscrete\n✓\n✓\n✓\n\n\nContinuous\n✗\n✓\n✓\n\n\n\n\nThe probability mass function \\(f_X\\) defines the distribution of a random variable \\(X\\) that is discrete.\nThe probability density function \\(f_X\\) defines the distribution of a random variable \\(X\\) that is continuous. (Details later)\nFor a column in a data frame the distribution is typically visualized by\n\na bar plot of counts or frequencies for discrete variables\na histogram for continuous variables (note, depending on the binwidth this gives a more or less detailed impression of the distribution)"
+  },
+  {
+    "objectID": "lectures/W13.html#examples-of-data-distributions",
+    "href": "lectures/W13.html#examples-of-data-distributions",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "Examples of data distributions",
+    "text": "Examples of data distributions\n\n\nDiscrete\n\npenguins |&gt;\n  ggplot(aes(island)) +\n  geom_bar() +\n  theme_minimal(base_size = 30)\n\n\n\n\n\n\n\n\nTechnically island is cannot be interpreted as a random variable because its values are not numbers, but we also speak about the distribution of the variables.\n\n\nContinuous in nature\n(technically still discrete)\n\npenguins |&gt;\n  ggplot(aes(flipper_length_mm)) +\n  geom_histogram() +\n  theme_minimal(base_size = 30)\n\n\n\n\n\n\n\n\nLarger bin width\n\npenguins |&gt;\n  ggplot(aes(flipper_length_mm)) +\n  geom_histogram(binwidth = 10) +\n  theme_minimal(base_size = 30)\n\n\n\n\n\n\n\n\n\n\n\nSmallest bin width\n\npenguins |&gt;\n  ggplot(aes(flipper_length_mm)) +\n  geom_histogram(binwidth = 1) +\n  theme_minimal(base_size = 20)\n\n\n\n\n\n\n\n\nDensity plot\n\npenguins |&gt;\n  ggplot(aes(flipper_length_mm)) +\n  geom_density() +\n  theme_minimal(base_size = 30)"
+  },
+  {
+    "objectID": "lectures/W13.html#binomial-distribution",
+    "href": "lectures/W13.html#binomial-distribution",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "Binomial distribution",
+    "text": "Binomial distribution\nThe number of HEADS in several coin tosses and the number of complications in randomly selected organ donations are examples of random variable which have a binomial distribution.\n\nDefinition:\nThe binomial distribution with parameters \\(n\\) and \\(p\\) is\nthe number of successes in a sequence of \\(n\\) independent Bernoulli trials\nwhich each delivers a success with probability \\(p\\) and a failure with probability \\((1-p)\\).\nProbability mass function:\n\\[f(k,n,p) = \\Pr(k;n,p) = \\Pr(X = k) = \\binom{n}{k}p^k(1-p)^{n-k}\\]\nwhere \\(k\\) is the number of successes, \\(n\\) is the number of Bernoulli trials, and \\(p\\) the success probability."
+  },
+  {
+    "objectID": "lectures/W13.html#organ-donation-example",
+    "href": "lectures/W13.html#organ-donation-example",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "Organ donation example",
+    "text": "Organ donation example\nProbability to have exactly 3 complications in 62 randomly selected organ donations with complication probability \\(p=0.1\\) is\n\n# x represents k, and size represents n\ndbinom(x = 3, size = 62, prob = 0.1)\n\n[1] 0.07551437\n\n\nThe probability to have 3 complications or less can be computed as\n\ndbinom(3, 62, 0.1) +\n  dbinom(2, 62, 0.1) +\n  dbinom(1, 62, 0.1) +\n  dbinom(0, 62, 0.1)\n\n[1] 0.1209787\n\n\nThis is the theoretical computation of the p-value we computed with simulation for the hypothesis testing example."
+  },
+  {
+    "objectID": "lectures/W13.html#expected-value-binomial-distribution",
+    "href": "lectures/W13.html#expected-value-binomial-distribution",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "Expected value binomial distribution",
+    "text": "Expected value binomial distribution\nFor \\(X \\sim \\text{Binom}(n,p)\\) (read “\\(X\\) has a binomial distribution with samplesize \\(n\\) and success probability \\(p\\)”)\nThe expected value of \\(X\\) is by definition\n\\[E(X) = \\underbrace{\\sum_{k = 0}^n k}_{\\text{sum over number of successes}} \\cdot \\underbrace{\\binom{n}{k}p^k(1-p)^{n-k}}_{\\text{probability of successes}}\\]\nComputation shows that \\(E(X) = p\\cdot n\\).\nExample: For \\(n = 62\\) organ donations with complication probability \\(p=0.1\\), the expected number of complications is \\(E(X) = 6.2\\)."
+  },
+  {
+    "objectID": "lectures/W13.html#distribution-functions-are-vectorized",
+    "href": "lectures/W13.html#distribution-functions-are-vectorized",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "Distribution functions are vectorized!",
+    "text": "Distribution functions are vectorized!\nCompute the p-value:\n\ndbinom(0:3, 62, 0.1)\n\n[1] 0.001455578 0.010027317 0.033981465 0.075514366\n\ndbinom(0:3, 62, 0.1) |&gt; sum()\n\n[1] 0.1209787\n\n\nPlotting the probability mass function\n\n\ntibble(k = 0:62) |&gt;\n  mutate(probability = dbinom(k, size = 62, prob = 0.1)) |&gt;\n  ggplot(aes(k, probability)) +\n  geom_col() +\n  theme_minimal(base_size = 24) +\n  scale_x_continuous(breaks = seq(0, 62, 5))\n\n\n\n\n\n\n\n\n\nSee that the highest probability is achieved for \\(k=6\\) which is close to the expected value of successes \\(E(X) = 6.2\\) for \\(X \\sim \\text{Binom}(62,0.1)\\)."
+  },
+  {
+    "objectID": "lectures/W13.html#general-systematic-of-functions-for-distributions-in-r",
+    "href": "lectures/W13.html#general-systematic-of-functions-for-distributions-in-r",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "General systematic of functions for distributions in R",
+    "text": "General systematic of functions for distributions in R\nIn R we usually have 4 function for each distribution: The d, p, q, and r version. For the binomial distribution:\n\ndbinom the density function (more on the name later)\npbinom distribution function\nqbinom the quantile function, and\nrbinom random number generator."
+  },
+  {
+    "objectID": "lectures/W13.html#probability-mass-function-d",
+    "href": "lectures/W13.html#probability-mass-function-d",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "Probability mass function d…",
+    "text": "Probability mass function d…\n\nThe mass function (d stands for density function) dbinom\n\n\n\nk &lt;- 0:10\ntibble(k, probability = dbinom(k, size = 10, prob = 0.5)) |&gt;\n       ggplot(aes(k, probability)) +\n       geom_col() +\n       theme_minimal(base_size = 24)\n\n\n\n\n\n\n\n\n\nGives the probability for the number \\(x\\): \\(\\text{Pr}(X = x)\\) or \\(f_X(x)\\)."
+  },
+  {
+    "objectID": "lectures/W13.html#distribution-function-p",
+    "href": "lectures/W13.html#distribution-function-p",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "Distribution function p…",
+    "text": "Distribution function p…\n\nThe distribution function, or cumulative probability function pbinom\n\n\n\nk &lt;- 0:10\ntibble(k, probability = pbinom(k, size = 10, prob = 0.5)) |&gt;\n       ggplot(aes(k, probability)) +\n       geom_col() +\n       theme_minimal(base_size = 24)\n\n\n\n\n\n\n\n\n\nGives the probability that the random variable is less or equal to \\(x\\):\n\\(\\text{Pr}(X \\leq x)\\)."
+  },
+  {
+    "objectID": "lectures/W13.html#quantile-function-q",
+    "href": "lectures/W13.html#quantile-function-q",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "Quantile function q…",
+    "text": "Quantile function q…\n\nThe quantile function, qbinom with argument \\(p\\) representing the fraction of lowest values of \\(X\\) among all values for which we want the \\(k\\) value for.\n\n\n\nprobs &lt;- seq(0, 1, by = 0.01)\ntibble(p = probs) |&gt;\n  mutate(k = qbinom(p, size = 10, prob = 0.5)) |&gt;\n  ggplot(aes(p, k)) +\n  geom_line() +\n  scale_y_continuous(breaks = seq(0, 10, 2)) +\n  theme_minimal(base_size = 24)\n\n\n\n\n\n\n\n\n\nA point \\((p,k)\\) means: When we want a \\(p\\)-fraction of the probability mass, we need all events with values lower or equal to \\(k\\)."
+  },
+  {
+    "objectID": "lectures/W13.html#calculus-relations-derviatives",
+    "href": "lectures/W13.html#calculus-relations-derviatives",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "Calculus relations: Derviatives",
+    "text": "Calculus relations: Derviatives\n\nQuantile, distribution and mass function all carry the full information about the distribution of a random variable \\(X\\).\nThe mass function is the derivative of the distribution function.\n(The distribution function is the anti-derivative of the mass function.)\n\n\n\npbinom(0:5, size = 5, prob = 0.5)\n\n\n[1] 0.03125 0.18750 0.50000 0.81250 0.96875 1.00000\n\n\n\n\n# Next comes its derivative (add 0 before)\ndiff(c(0, pbinom(0:5, size = 5, prob = 0.5)))\n\n\n[1] 0.03125 0.15625 0.31250 0.31250 0.15625 0.03125\n\n\n\n\n\ndbinom(0:5, size = 5, prob = 0.5)\n\n\n[1] 0.03125 0.15625 0.31250 0.31250 0.15625 0.03125\n\n\n\n\n# Next comes its antiderivative\ncumsum(dbinom(0:5, size = 5, prob = 0.5))\n\n\n[1] 0.03125 0.18750 0.50000 0.81250 0.96875 1.00000"
+  },
+  {
+    "objectID": "lectures/W13.html#calculus-relations-inverse-functions",
+    "href": "lectures/W13.html#calculus-relations-inverse-functions",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "Calculus relations: Inverse functions",
+    "text": "Calculus relations: Inverse functions\n\nThe quantile function is the inverse of the distribution function.\nWe plot the inverse function by interchanging the x and y aesthetic.\n\n\n\nprobs &lt;- seq(0, 1, by = 0.01)\nk &lt;- 0:10\nq &lt;- tibble(p = probs) |&gt; mutate(k = qbinom(p, size = 10, prob = 0.5))\np &lt;- tibble(k) |&gt; mutate(p = pbinom(k, size = 10, prob = 0.5))\nq_plot &lt;- q |&gt;\n  ggplot(aes(p, k)) +\n  geom_line() +\n  theme_minimal(base_size = 24) +\n  scale_y_continuous(breaks = seq(0, 10, 2)) +\n  ggtitle(\"qbinom\")\nqinv_plot &lt;- q |&gt;\n  ggplot(aes(k, p)) +\n  geom_line() +\n  theme_minimal(base_size = 24) +\n  scale_x_continuous(breaks = seq(0, 10, 2)) +\n  ggtitle(\"qbinom inverse\")\np_plot &lt;- p |&gt;\n  ggplot(aes(k, p)) +\n  geom_col() +\n  theme_minimal(base_size = 24) +\n  scale_x_continuous(breaks = seq(0, 10, 2)) +\n  ggtitle(\"pbinom\")\npinv_plot &lt;- p |&gt;\n  ggplot(aes(p, k)) +\n  geom_col(orientation = \"y\") +\n  theme_minimal(base_size = 24) +\n  scale_y_continuous(breaks = seq(0, 10, 2)) +\n  ggtitle(\"pbinom inverse\")\nlibrary(patchwork)\n(q_plot | p_plot) / (pinv_plot | qinv_plot)"
+  },
+  {
+    "objectID": "lectures/W13.html#random-number-generator-r",
+    "href": "lectures/W13.html#random-number-generator-r",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "Random number generator r…",
+    "text": "Random number generator r…\n\nRandom binomial numbers are drawn with rbinom\n\n\n# 10 random binomial numbers for 62 trials with success probability 0.1\nrbinom(10, size = 62, prob = 0.1)\n\n [1]  5  7  6  6  8  9  4  9 11  5\n\n\n\nWe can reproduce the null distribution from hypothesis testing with 62 organ donations and 10% complication probability this way.\n\nProduce 100,000 random consultants\nCompute the fraction of which have 3 or less complications (= p-value)\n\n\n\nset.seed(2022)\ns &lt;- rbinom(100000, size = 62, prob = 0.1)\nsum(s &lt;= 3) / 100000\n\n[1] 0.12038\n\n# Two other samples\nsum(rbinom(100000, size = 62, prob = 0.1) &lt;= 3) / 100000\n\n[1] 0.11918\n\nsum(rbinom(100000, size = 62, prob = 0.1) &lt;= 3) / 100000\n\n[1] 0.12034"
+  },
+  {
+    "objectID": "lectures/W13.html#empirical-distributions",
+    "href": "lectures/W13.html#empirical-distributions",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "Empirical distributions",
+    "text": "Empirical distributions\n\n\\(X\\): select a random person from Europe (in 2018, willing to answer survey) and ask its attitude towards the European union from 0 to 10\n\n\n\n\nWhat is the distribution of the answer?\n\n\neu &lt;- ess |&gt;\n  select(euftf) |&gt;\n  drop_na() |&gt;\n  count(euftf) |&gt;\n  mutate(prob = n / sum(n))\neu\n\n# A tibble: 11 × 3\n   euftf     n   prob\n   &lt;dbl&gt; &lt;int&gt;  &lt;dbl&gt;\n 1     0  3361 0.0736\n 2     1  1787 0.0391\n 3     2  2830 0.0620\n 4     3  3586 0.0786\n 5     4  3739 0.0819\n 6     5 10286 0.225 \n 7     6  4589 0.101 \n 8     7  5165 0.113 \n 9     8  4692 0.103 \n10     9  1786 0.0391\n11    10  3826 0.0838\n\n\n\nMass function and distribution function\n\neu_mass &lt;- eu |&gt;\n  ggplot(aes(euftf, prob)) +\n  geom_col() +\n  theme_minimal(base_size = 24) +\n  scale_x_continuous(breaks = seq(0, 10, 2))\neu_distr &lt;- eu |&gt;\n  mutate(cumprob = cumsum(prob)) |&gt;\n  ggplot(aes(euftf, cumprob)) +\n  geom_col() +\n  theme_minimal(base_size = 24) +\n  scale_x_continuous(breaks = seq(0, 10, 2))\neu_mass | eu_distr"
+  },
+  {
+    "objectID": "lectures/W13.html#theoretical-examples",
+    "href": "lectures/W13.html#theoretical-examples",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "Theoretical examples",
+    "text": "Theoretical examples\n\n\nDiscrete random variable\nAtomic event: 20 (unfair) coin flips with HEADS probability 40%.\nRandom Variable: Number of HEADS.\nBinomial distribution function\n\nggplot() +\n  geom_function(fun = pbinom, args = list(size = 20, prob = 0.4)) +\n  xlim(c(0, 20)) +\n  theme_minimal(base_size = 24)\n\n\n\n\n\n\n\n\n\nContinuous random variable\nAtomic event: Point on a ruler of 1 meter length. Each point is equally likely.\nRandom Variable: The marking on the ruler in meters (number from 0 to 1).\nUniform distribution function\n\nggplot() +\n  geom_function(fun = punif) +\n  xlim(c(-0.5, 1.5)) +\n  theme_minimal(base_size = 24)\n\n\n\n\n\n\n\n\n\nInterpret a point of these graphs: \\(y\\)-value is the probability of the event \\(X \\leq x\\)."
+  },
+  {
+    "objectID": "lectures/W13.html#theoretical-examples-1",
+    "href": "lectures/W13.html#theoretical-examples-1",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "Theoretical examples",
+    "text": "Theoretical examples\nCorresponding mass/density functions (derivative of distribution function):\n\n\nDiscrete random variable\nAtomic event: 20 (unfair) coin flips with HEADS probability 40%.\nRandom Variable: Number of HEADS.\nBinomial density function\n\nggplot() +\n  geom_function(fun = dbinom, args = list(size = 20, prob = 0.4)) +\n  xlim(c(0, 20)) +\n  theme_minimal(base_size = 24)\n\n\n\n\n\n\n\n\n\nContinuous random variable\nAtomic event: Point on a ruler of 1 meter length. Each point is equally likely.\nRandom Variable: The marking on the ruler in meters (number from 0 to 1).\nUniform density function\n\nggplot() +\n  geom_function(fun = dunif) +\n  xlim(c(-0.5, 1.5)) +\n  theme_minimal(base_size = 24)\n\n\n\n\n\n\n\n\n\nNote: A more formal treatment of density functions on later slides!"
+  },
+  {
+    "objectID": "lectures/W13.html#distributions-based-on-empirical-data",
+    "href": "lectures/W13.html#distributions-based-on-empirical-data",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "Distributions based on empirical data",
+    "text": "Distributions based on empirical data\nEmpirical data is always finite, so why bother with theoretical continuous distributions?\n\n\nEach new data point would usually create a new discrete value.\nA discrete view is conceptually (theoretically) unfavorable.\nWe assume that there is a continuous distribution underlying."
+  },
+  {
+    "objectID": "lectures/W13.html#probability-mass-function-pmf-1",
+    "href": "lectures/W13.html#probability-mass-function-pmf-1",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "Probability mass function (pmf)",
+    "text": "Probability mass function (pmf)\nFor discrete random variables the probability mass function gives us the probabilities for each number. Mathematically it is\n\\(f_X(x) = \\text{Pr}(X = x)\\) while \\(F_X(x) = \\text{Pr}(X \\leq x)\\)\nAssume the discrete values with positive probability are \\(x_1 &lt; x_2 &lt; \\dots &lt; x_n\\).\nThen it is easy to see the probability mass function is the diff-function of the distribution function.\n\\(f_X(x_i) = F_X(x_i) - F_X(x_{i-1})\\)"
+  },
+  {
+    "objectID": "lectures/W13.html#uniform-distribution-theoretical-vs.-samples",
+    "href": "lectures/W13.html#uniform-distribution-theoretical-vs.-samples",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "Uniform distribution theoretical vs. samples",
+    "text": "Uniform distribution theoretical vs. samples\nThe distribution function of a sample of 50 random numbers from a uniform distribution.\n\n\nEmpirical and theoretical distribution function\n\nunif &lt;- runif(50)\nunif_cdf &lt;- tibble(x = unif) %&gt;%\n  arrange(x) %&gt;% # We sort the data by size\n  mutate(cdf = (1:length(unif)) / length(unif)) # cumulative probabilities\nunif_cdf |&gt;\n  ggplot(aes(x, y = cdf)) +\n  geom_step() +\n  geom_function(fun = punif, color = \"red\") +\n  theme_minimal(base_size = 24)\n\n\n\n\n\n\n\n\n\nEmpirical pmf approached with a histogram with small binwidth.\n\nunif_cdf |&gt;\n  ggplot(aes(x)) +\n  geom_histogram(binwidth = 0.005) +\n  theme_minimal(base_size = 24)"
+  },
+  {
+    "objectID": "lectures/W13.html#normal-distribution-theoretical-vs.-samples",
+    "href": "lectures/W13.html#normal-distribution-theoretical-vs.-samples",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "Normal distribution theoretical vs. samples",
+    "text": "Normal distribution theoretical vs. samples\nThe distribution function of a sample of 50 random numbers from a normal distribution.\n\n\nEmpirical and theoretical distribution function\n\nnormal &lt;- rnorm(50)\nnormal_cdf &lt;- tibble(x = normal) %&gt;%\n  arrange(x) %&gt;% # We sort the data by size\n  mutate(cdf = (1:length(normal)) / length(normal)) # cumulative probabilities\nnormal_cdf |&gt;\n  ggplot(aes(x, y = cdf)) +\n  geom_step() +\n  geom_function(fun = pnorm, color = \"red\") +\n  xlim(c(-3, 3)) +\n  theme_minimal(base_size = 24)\n\n\n\n\n\n\n\n\n\nEmpirical pmf approached with a histogram with small binwidth.\n\nnormal_cdf |&gt;\n  ggplot(aes(x)) +\n  geom_histogram(binwidth = 0.005) +\n  theme_minimal(base_size = 24)\n\n\n\n\n\n\n\n\nThis type of pmf does not show the characteristics of the distribution well."
+  },
+  {
+    "objectID": "lectures/W13.html#larger-sample",
+    "href": "lectures/W13.html#larger-sample",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "Larger sample",
+    "text": "Larger sample\n\n\n\n\nnormal &lt;- rnorm(5000)\nnormal_cdf &lt;- tibble(x = normal) %&gt;%\n  arrange(x) %&gt;% # We sort the data by size\n  mutate(cdf = (1:length(normal)) / length(normal)) # cumulative probabilities\nnormal_cdf |&gt;\n  ggplot(aes(x, y = cdf)) +\n  geom_step() +\n  geom_function(fun = pnorm, color = \"red\") +\n  xlim(c(-4, 4)) +\n  theme_minimal(base_size = 24)\n\n\n\n\n\n\n\n\n\n\nnormal_cdf |&gt;\n  ggplot(aes(x)) +\n  geom_histogram(binwidth = 0.01) +\n  theme_minimal(base_size = 24)"
+  },
+  {
+    "objectID": "lectures/W13.html#distribution-functions-in-r",
+    "href": "lectures/W13.html#distribution-functions-in-r",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "Distribution Functions in R",
+    "text": "Distribution Functions in R\nIdentifiers for distributions:\nunif uniform distribution\nnorm normal distribution\nlnorm lognormal distribution\nbinom binomial distribution\n…\n\nThere are many more!"
+  },
+  {
+    "objectID": "lectures/W13.html#normal-distribution-in-r",
+    "href": "lectures/W13.html#normal-distribution-in-r",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "Normal distribution in R",
+    "text": "Normal distribution in R\n\ntibble(x = rnorm(1000)) |&gt;\n  ggplot(aes(x)) +\n  geom_histogram(aes(y = ..density..), binwidth = 0.1) +\n  geom_density() +\n  geom_function(fun = dnorm, color = \"red\") +\n  xlim(c(-5, 5))"
+  },
+  {
+    "objectID": "lectures/W13.html#lognormal-distribution",
+    "href": "lectures/W13.html#lognormal-distribution",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "Lognormal distribution",
+    "text": "Lognormal distribution\n\ntibble(x = rlnorm(1000)) |&gt;\n  ggplot(aes(x)) +\n  geom_histogram(aes(y = ..density..), binwidth = 0.1) +\n  geom_density() +\n  geom_function(fun = dlnorm, color = \"red\") +\n  xlim(c(-1, 10))"
+  },
+  {
+    "objectID": "lectures/W13.html#distribution-parameters",
+    "href": "lectures/W13.html#distribution-parameters",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "Distribution parameters",
+    "text": "Distribution parameters\nAs empirical samples of numbers also theoretical distributions have an expected value or mean and a variance (and a standard deviation). In theoretical distributions they often become (related to) parameters of the distribution.\nThe normal distribution has the parameters mean and sd\n\nggplot() +\n  geom_function(fun = function(x) dnorm(x, mean = 2, sd = 1)) +\n  geom_function(fun = function(x) dnorm(x, mean = -3, sd = 3), color = \"red\") +\n  geom_function(\n    fun = function(x) dnorm(x, mean = 7, sd = 0.5),\n    color = \"blue\"\n  ) +\n  geom_function(\n    fun = function(x) dnorm(x, mean = -1, sd = 6),\n    color = \"green\"\n  ) +\n  xlim(-15, 15) +\n  theme_minimal(base_size = 24)"
+  },
+  {
+    "objectID": "lectures/W13.html#galtons-data",
+    "href": "lectures/W13.html#galtons-data",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "Galtons data",
+    "text": "Galtons data\n\ngal_mean &lt;- mean(galton$Estimate)\ngal_sd &lt;- sd(galton$Estimate)\ngalton |&gt;\n  ggplot(aes(Estimate)) +\n  geom_histogram(aes(y = ..density..), binwidth = 5) +\n  geom_density(color = \"blue\") +\n  geom_function(\n    fun = dnorm,\n    args = list(mean = gal_mean, sd = gal_sd),\n    color = \"red\"\n  ) +\n  theme_minimal(base_size = 24)\n\n\nA normal distribution fits OK."
+  },
+  {
+    "objectID": "lectures/W13.html#the-zoo-of-distributions",
+    "href": "lectures/W13.html#the-zoo-of-distributions",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "The zoo of distributions",
+    "text": "The zoo of distributions\nThere are many probability distributions (implemented in R or not):\nhttps://en.wikipedia.org/wiki/List_of_probability_distributions\n\nWith interesting relations: (\n\nSource: https://en.wikipedia.org/wiki/Relationships_among_probability_distributions)"
+  },
+  {
+    "objectID": "lectures/W13.html#the-zoo-of-distributions-1",
+    "href": "lectures/W13.html#the-zoo-of-distributions-1",
+    "title": "W#13: Hypothesis Testing, Matrices, Probability",
+    "section": "The zoo of distributions",
+    "text": "The zoo of distributions\n\nMore important than knowing many distribution is to learn how to extract the idea of the underlying probabilistic model.\n\nExamples:\n\nBinomial distribution as the number of successes in repeated Bernoulli trials.\nPoisson distribution as the number of events in a given time interval.\nNormal distribution as the sum of many independent random variables.\nLognormal distribution as the product of many independent random variables.\n\n\n\n\nThe normal distribution as a result of the central limit theorem\nAveraging many independent random variables results in a normal distribution, regardless of what the distribution of the rrandom variables are."
+  },
+  {
     "objectID": "lectures/W12.html#preliminary",
     "href": "lectures/W12.html#preliminary",
     "title": "W#12: Uncertainty, Bias and Variance, Hypothesis Tests, Forrest Wisdom",
@@ -3014,7 +3448,7 @@
     "href": "lectures/W04.html#function-as-objects-in-r",
     "title": "W#04: Strings, Relational Data, Functions",
     "section": "Function as objects in R",
-    "text": "Function as objects in R\nfunction is a class of an object in R\n\nclass(c)\n\n[1] \"function\"\n\nclass(ggplot2::ggplot)\n\n[1] \"function\"\n\n\n\nCalling the function without brackets writes its code or some information.\n\nsd # This function is written in R, and we see its code\n\nfunction (x, na.rm = FALSE) \nsqrt(var(if (is.vector(x) || is.factor(x)) x else as.double(x), \n    na.rm = na.rm))\n&lt;bytecode: 0x5b5111e44a28&gt;\n&lt;environment: namespace:stats&gt;\n\n\n\n\n\nc # This function is not written in R but is a R primitive\n\nfunction (...)  .Primitive(\"c\")\n\n\n\n\n\nggplot2::ggplot # This function is not written solely in R\n\nfunction (data = NULL, mapping = aes(), ..., environment = parent.frame()) \n{\n    UseMethod(\"ggplot\")\n}\n&lt;bytecode: 0x5b5112452fb8&gt;\n&lt;environment: namespace:ggplot2&gt;"
+    "text": "Function as objects in R\nfunction is a class of an object in R\n\nclass(c)\n\n[1] \"function\"\n\nclass(ggplot2::ggplot)\n\n[1] \"function\"\n\n\n\nCalling the function without brackets writes its code or some information.\n\nsd # This function is written in R, and we see its code\n\nfunction (x, na.rm = FALSE) \nsqrt(var(if (is.vector(x) || is.factor(x)) x else as.double(x), \n    na.rm = na.rm))\n&lt;bytecode: 0x61e4eeff5e90&gt;\n&lt;environment: namespace:stats&gt;\n\n\n\n\n\nc # This function is not written in R but is a R primitive\n\nfunction (...)  .Primitive(\"c\")\n\n\n\n\n\nggplot2::ggplot # This function is not written solely in R\n\nfunction (data = NULL, mapping = aes(), ..., environment = parent.frame()) \n{\n    UseMethod(\"ggplot\")\n}\n&lt;bytecode: 0x61e4ef5e0090&gt;\n&lt;environment: namespace:ggplot2&gt;"
   },
   {
     "objectID": "lectures/W04.html#define-your-own-functions-in-r",
@@ -4858,7 +5292,7 @@
     "href": "material/M07.html#lecture-material",
     "title": "W#07",
     "section": "1 Lecture Material",
-    "text": "1 Lecture Material\nSlides: Direct Link\n\n\nInput Social Scientists: Georgi Dragolov\nLarge-scale Social Surveys, Representative Samples\n::: {..pdf-iframe-no-autoscrolling tabindex=“0”} Download PDF file. :::\nInput Social Scientists: Klaus Boehnke\nLatent Variables, Factor Analysis\n\nDownload PDF file.\n\nFind the live recording in the Course’s Team’s Recording Folder.",
+    "text": "1 Lecture Material\nSlides: Direct Link\n\nInput Social Scientists: Georgi Dragolov\nLarge-scale Social Surveys, Representative Samples\n\nDownload PDF file.\n\nInput Social Scientists: Klaus Boehnke\nLatent Variables, Factor Analysis\n\nDownload PDF file.\n\nFind the live recording in the Course’s Team’s Recording Folder.",
     "crumbs": [
       "Syllabus",
       "Schedule",
@@ -5247,6 +5681,78 @@
       "Syllabus",
       "Schedule",
       "#W12"
+    ]
+  },
+  {
+    "objectID": "material/M13.html",
+    "href": "material/M13.html",
+    "title": "W#13",
+    "section": "",
+    "text": "Reconsider the Lecture Material, consider the Additional Readings and Material, and check the Achievements for yourself. Work on the Homework Projects reach out for help if you get stuck.",
+    "crumbs": [
+      "Syllabus",
+      "Schedule",
+      "#W13"
+    ]
+  },
+  {
+    "objectID": "material/M13.html#matrices-probability",
+    "href": "material/M13.html#matrices-probability",
+    "title": "W#13",
+    "section": "",
+    "text": "Reconsider the Lecture Material, consider the Additional Readings and Material, and check the Achievements for yourself. Work on the Homework Projects reach out for help if you get stuck.",
+    "crumbs": [
+      "Syllabus",
+      "Schedule",
+      "#W13"
+    ]
+  },
+  {
+    "objectID": "material/M13.html#lecture-material",
+    "href": "material/M13.html#lecture-material",
+    "title": "W#13",
+    "section": "1 Lecture Material",
+    "text": "1 Lecture Material\nSlides: Direct Link\n\nFind the live recording in the Course’s Team’s Recording Folder.",
+    "crumbs": [
+      "Syllabus",
+      "Schedule",
+      "#W13"
+    ]
+  },
+  {
+    "objectID": "material/M13.html#additional-readings-and-material",
+    "href": "material/M13.html#additional-readings-and-material",
+    "title": "W#13",
+    "section": "2 Additional Readings and Material",
+    "text": "2 Additional Readings and Material\nMaybe later.",
+    "crumbs": [
+      "Syllabus",
+      "Schedule",
+      "#W13"
+    ]
+  },
+  {
+    "objectID": "material/M13.html#achievements",
+    "href": "material/M13.html#achievements",
+    "title": "W#13",
+    "section": "3 Achievements",
+    "text": "3 Achievements\nTo come.",
+    "crumbs": [
+      "Syllabus",
+      "Schedule",
+      "#W13"
+    ]
+  },
+  {
+    "objectID": "material/M13.html#homework-projects-progress-guides",
+    "href": "material/M13.html#homework-projects-progress-guides",
+    "title": "W#13",
+    "section": "4 Homework Projects Progress Guides",
+    "text": "4 Homework Projects Progress Guides\nFind the Repositories of your Homework Projects in the Course’s GitHub-Organization’s CU-F26-MDSSB-01-Concepts-Tools &gt; Repositories.\nProject’s INSTRUCTIONS you should have completed:\nProject_NYCFlights: 1., 2., 3., 4. 5., 6., 7.\nProject_COVID19: 1.1, 1.2, 1.3, 1.4, 1.5, 2.1, 2.2\nProject_DataScienceProfiles: 1., 2., 3., 4., 5., 6.\nProject_FuelWatch: 1., 2., 3., 4., 5., 6.",
+    "crumbs": [
+      "Syllabus",
+      "Schedule",
+      "#W13"
     ]
   }
 ]

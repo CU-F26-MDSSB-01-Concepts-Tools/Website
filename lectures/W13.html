@@ -1,0 +1,3036 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-html/tabby.min.js"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-845c23b38eaddc0f92fda52bfe77a8c8.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/quarto-contrib/live-runtime/live-runtime.js" type="module"></script>
+<link href="../site_libs/quarto-contrib/live-runtime/live-runtime.css" rel="stylesheet"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.9.36">
+
+  <meta name="author" content="Jan Lorenz">
+  <title>Data Science Concepts / Data Science Tools – W#13: Hypothesis Testing, Matrices, Probability</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+  <link rel="stylesheet" href="../site_libs/revealjs/dist/reset.css">
+  <link rel="stylesheet" href="../site_libs/revealjs/dist/reveal.css">
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      { color: #003b4f; background-color: #f1f3f5; }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #003b4f; } /* Normal */
+    code span.al { color: #ad0000; } /* Alert */
+    code span.an { color: #5e5e5e; } /* Annotation */
+    code span.at { color: #657422; } /* Attribute */
+    code span.bn { color: #ad0000; } /* BaseN */
+    code span.bu { } /* BuiltIn */
+    code span.cf { color: #003b4f; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #20794d; } /* Char */
+    code span.cn { color: #8f5902; } /* Constant */
+    code span.co { color: #5e5e5e; } /* Comment */
+    code span.cv { color: #5e5e5e; font-style: italic; } /* CommentVar */
+    code span.do { color: #5e5e5e; font-style: italic; } /* Documentation */
+    code span.dt { color: #ad0000; } /* DataType */
+    code span.dv { color: #ad0000; } /* DecVal */
+    code span.er { color: #ad0000; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #ad0000; } /* Float */
+    code span.fu { color: #4758ab; } /* Function */
+    code span.im { color: #00769e; } /* Import */
+    code span.in { color: #5e5e5e; } /* Information */
+    code span.kw { color: #003b4f; font-weight: bold; } /* Keyword */
+    code span.op { color: #5e5e5e; } /* Operator */
+    code span.ot { color: #003b4f; } /* Other */
+    code span.pp { color: #ad0000; } /* Preprocessor */
+    code span.sc { color: #5e5e5e; } /* SpecialChar */
+    code span.ss { color: #20794d; } /* SpecialString */
+    code span.st { color: #20794d; } /* String */
+    code span.va { color: #111111; } /* Variable */
+    code span.vs { color: #20794d; } /* VerbatimString */
+    code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="../site_libs/revealjs/dist/theme/quarto-2740581606dc327e82f18f789b69d8a0.css">
+  <link rel="stylesheet" href="slidestyles.css">
+  <link href="../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
+  <link href="../site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
+  <link href="../site_libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
+  <link href="../site_libs/revealjs/plugin/reveal-chalkboard/font-awesome/css/all.css" rel="stylesheet">
+  <link href="../site_libs/revealjs/plugin/reveal-chalkboard/style.css" rel="stylesheet">
+  <link href="../site_libs/revealjs/plugin/quarto-support/footer.css" rel="stylesheet">
+  <style type="text/css">
+    .reveal div.sourceCode {
+      margin: 0;
+      overflow: auto;
+    }
+    .reveal div.hanging-indent {
+      margin-left: 1em;
+      text-indent: -1em;
+    }
+    .reveal .slide:not(.center) {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide.scrollable {
+      overflow-y: auto;
+    }
+    .reveal .footnotes {
+      height: 100%;
+      overflow-y: auto;
+    }
+    .reveal .slide .absolute {
+      position: absolute;
+      display: block;
+    }
+    .reveal .footnotes ol {
+      counter-reset: ol;
+      list-style-type: none; 
+      margin-left: 0;
+    }
+    .reveal .footnotes ol li:before {
+      counter-increment: ol;
+      content: counter(ol) ". "; 
+    }
+    .reveal .footnotes ol li > p:first-child {
+      display: inline-block;
+    }
+    .reveal .slide ul,
+    .reveal .slide ol {
+      margin-bottom: 0.5em;
+    }
+    .reveal .slide ul li,
+    .reveal .slide ol li {
+      margin-top: 0.4em;
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide ul[role="tablist"] li {
+      margin-bottom: 0;
+    }
+    .reveal .slide ul li > *:first-child,
+    .reveal .slide ol li > *:first-child {
+      margin-block-start: 0;
+    }
+    .reveal .slide ul li > *:last-child,
+    .reveal .slide ol li > *:last-child {
+      margin-block-end: 0;
+    }
+    .reveal .slide .columns:nth-child(3) {
+      margin-block-start: 0.8em;
+    }
+    .reveal blockquote {
+      box-shadow: none;
+    }
+    .reveal .tippy-content>* {
+      margin-top: 0.2em;
+      margin-bottom: 0.7em;
+    }
+    .reveal .tippy-content>*:last-child {
+      margin-bottom: 0.2em;
+    }
+    .reveal .slide > img.stretch.quarto-figure-center,
+    .reveal .slide > img.r-stretch.quarto-figure-center {
+      display: block;
+      margin-left: auto;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-left,
+    .reveal .slide > img.r-stretch.quarto-figure-left  {
+      display: block;
+      margin-left: 0;
+      margin-right: auto; 
+    }
+    .reveal .slide > img.stretch.quarto-figure-right,
+    .reveal .slide > img.r-stretch.quarto-figure-right  {
+      display: block;
+      margin-left: auto;
+      margin-right: 0; 
+    }
+  </style>
+  <script type="module" src="../site_libs/quarto-ojs/quarto-ojs-runtime.js"></script>
+  <link href="../site_libs/quarto-ojs/quarto-ojs.css" rel="stylesheet">
+</head>
+<body class="quarto-light">
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide" class="quarto-title-block center">
+  <h1 class="title">W#13: Hypothesis Testing, Matrices, Probability</h1>
+
+<div class="quarto-title-authors">
+<div class="quarto-title-author">
+<div class="quarto-title-author-name">
+Jan Lorenz 
+</div>
+</div>
+</div>
+
+</section><section id="TOC">
+<nav role="doc-toc"> 
+<h2 id="toc-title">Table of contents</h2>
+<ul>
+<li><a href="#/matrices-for-data-science" id="/toc-matrices-for-data-science">Matrices for Data Science</a></li>
+<li><a href="#/probability-for-data-science" id="/toc-probability-for-data-science">Probability for Data Science</a></li>
+<li><a href="#/random-variables" id="/toc-random-variables">Random variables</a></li>
+<li><a href="#/distribution-functions" id="/toc-distribution-functions">Distribution Functions</a></li>
+</ul>
+</nav>
+</section>
+<section class="slide level2">
+
+<p>hdf</p>
+</section>
+<section id="preliminary" class="slide level2">
+<h2>Preliminary</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb1-2"><a></a><span class="fu">library</span>(readxl)</span>
+<span id="cb1-3"><a></a><span class="fu">library</span>(tidymodels)</span>
+<span id="cb1-4"><a></a><span class="fu">library</span>(patchwork)</span>
+<span id="cb1-5"><a></a><span class="fu">library</span>(palmerpenguins)</span>
+<span id="cb1-6"><a></a><span class="fu">library</span>(openintro)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Today we draw some links to mathematical concepts that are relevant for data science:</p>
+<ul>
+<li>Linear Algebra (Matrices)</li>
+<li>Probability (Basics for Data Science)
+<ul>
+<li>Random Variables (Probabilistic way to interprete variables in data)</li>
+<li>Distribution functions (an their relations to calculus)</li>
+</ul></li>
+</ul>
+<p><span class="text-green">Learning goal: Get some anchors to fundamental concepts and showcase the hands-on learning approach.</span></p>
+</section>
+<section>
+<section id="matrices-for-data-science" class="title-slide slide level1 center">
+<h1>Matrices for Data Science</h1>
+<p>Linear Algebra: A toolbox for Algorithms used in Data Science.</p>
+</section>
+<section id="what-is-a-matrix" class="slide level2">
+<h2>What is a matrix?</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<ul>
+<li>A <strong>matrix</strong> is a 2-dimensional array of numbers with rows and columns.</li>
+<li>The numbers in it are called its <strong>elements</strong>.</li>
+</ul>
+<p><span class="fragment">Isn’t that a data frame?</span> <span class="fragment">No.</span></p>
+<div class="fragment">
+<ul>
+<li>In a matrix, every element has the same basic data type! In a dataframe every column can be of different data type.</li>
+<li>In R, a matrix is an atomic vector plus specification of the matrix <strong>dimensions</strong>.</li>
+<li>In matrices, columns often do not have names.</li>
+</ul>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a></a><span class="fu">matrix</span>(<span class="at">data =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>, <span class="at">nrow =</span> <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell fragment">
+<div class="cell-output cell-output-stdout">
+<pre><code>     [,1] [,2] [,3]
+[1,]    1    3    5
+[2,]    2    4    6</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a></a><span class="fu">matrix</span>(<span class="at">data =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>, <span class="at">ncol =</span> <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell fragment">
+<div class="cell-output cell-output-stdout">
+<pre><code>     [,1] [,2]
+[1,]    1    4
+[2,]    2    5
+[3,]    3    6</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a></a><span class="fu">matrix</span>(<span class="at">data =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>, <span class="at">nrow =</span> <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell fragment">
+<div class="cell-output cell-output-stdout">
+<pre><code>     [,1] [,2]
+[1,]    1    4
+[2,]    2    5
+[3,]    3    6</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a></a><span class="fu">matrix</span>(<span class="at">data =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>, <span class="at">nrow =</span> <span class="dv">3</span>, <span class="at">byrow =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell fragment">
+<div class="cell-output cell-output-stdout">
+<pre><code>     [,1] [,2]
+[1,]    1    2
+[2,]    3    4
+[3,]    5    6</code></pre>
+</div>
+</div>
+</div></div>
+<div class="fragment">
+<p>Note: A matrix can also be of characters or logicals, it can also have row- and column-names.</p>
+</div>
+</section>
+<section id="matrices-in-data-science" class="slide level2">
+<h2>Matrices in Data Science?</h2>
+<div class="columns">
+<div class="column" style="width:65%;">
+<ul>
+<li><strong>Matrices</strong> are the basic data structure for many algorithms in data science. For examples
+<ul>
+<li><em>Principal Compontent Analysis</em> (PCA)</li>
+<li>Ordinary Least Squares (OLS) regression to estimate coefficients in a <em>linear model</em></li>
+</ul></li>
+<li>The mathematical field dealing with matrices is called <strong>Linear algebra</strong>.
+<ul>
+<li>A linear function <span class="math inline">\(f: \mathbb{R}^n \to \mathbb{R}^m\)</span> can be represented by an <span class="math inline">\(m\)</span>-by-<span class="math inline">\(n\)</span> matrix.</li>
+</ul></li>
+</ul>
+</div><div class="column" style="width:35%;">
+<p><img data-src="https://imgs.xkcd.com/comics/machine_learning_2x.png"><br>
+<a href="https://xkcd.com/1838/">xkcd.com/1838</a></p>
+</div></div>
+</section>
+<section id="matrices-and-vectors" class="slide level2" data-background-color="aquamarine">
+<h2>Matrices and Vectors</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p>The elements of an <span class="math inline">\(m\)</span>-by-<span class="math inline">\(n\)</span> matrix <span class="math inline">\(A\)</span></p>
+<p><img data-src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/MatrixLabelled.svg/330px-MatrixLabelled.svg.png"></p>
+<div class="fragment">
+<p>A matrix can be interpreted</p>
+<ul>
+<li>as <span class="math inline">\(n\)</span> column vectors of length <span class="math inline">\(m\)</span> and<br>
+<span class="math inline">\(\downarrow\dots\downarrow\)</span></li>
+<li>as <span class="math inline">\(m\)</span> row vectors of length <span class="math inline">\(n\)</span>. <span class="math inline">\(\begin{array}{c}\rightarrow \\[-5mm] \vdots \\[-5mm]\rightarrow\end{array}\)</span></li>
+</ul>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="fragment">
+<p>In R and python, a vector is not specified as row or columns. In matrix terminology a</p>
+<ul>
+<li><p><strong>column vector</strong> is a <span class="math inline">\(m\)</span>-by-1 matrix <span class="math inline">\(\left[\begin{array}{c} a_{1} \\ \vdots \\ a_{m}\end{array}\right]\)</span></p></li>
+<li><p><strong>row vector</strong> is a 1-by-<span class="math inline">\(n\)</span> matrix <span class="math inline">\(\left[\begin{array}{c} a_{1}\ \cdots\ a_{n}\end{array}\right]\)</span></p></li>
+</ul>
+<p>Convention: If a vector is not specified as row or column it is usually treated as columns if that is relevant.<br>
+Convention: Capital letters for matrices (<span class="math inline">\(A\)</span>), small letters for their elements (<span class="math inline">\(a_{ij}\)</span>)</p>
+</div>
+</div></div>
+</section>
+<section id="square-and-diagonal-matrices" class="slide level2" data-background-color="aquamarine">
+<h2>Square and Diagonal Matrices</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<ul>
+<li>A <strong>square matrix</strong> has the same number of rows and columns, <span class="math inline">\(n\)</span>-by-<span class="math inline">\(n\)</span></li>
+<li>A <strong>diagonal matrix</strong> is a matrix where all elements outside the main diagonal are zero.<br>
+<span class="math inline">\(\left[\begin{array}{ccc}
+a_{11} &amp;  &amp; 0 \\
+&amp; \ddots &amp;  \\
+0 &amp;  &amp; a_{nn} \\
+\end{array}\right]\)</span></li>
+<li>The <strong>identity matrix</strong><br>
+<span class="math inline">\(\left[\begin{array}{ccc}
+1 &amp; 0 &amp; 0 &amp; 0 \\
+0 &amp; 1 &amp; 0 &amp; 0 \\
+0 &amp; 0 &amp; 1 &amp; 0 \\
+0 &amp; 0 &amp; 0 &amp; 1
+\end{array}\right]\)</span></li>
+</ul>
+</div><div class="column" style="width:50%;">
+<p><code>diag</code> works two ways</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a></a><span class="fu">diag</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     [,1] [,2] [,3]
+[1,]    1    0    0
+[2,]    0    2    0
+[3,]    0    0    3</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a></a>D <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">9</span>, <span class="at">nrow =</span> <span class="dv">3</span>)</span>
+<span id="cb12-2"><a></a>D</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     [,1] [,2] [,3]
+[1,]    1    4    7
+[2,]    2    5    8
+[3,]    3    6    9</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a></a><span class="fu">diag</span>(D)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 1 5 9</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a></a>D <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">9</span>, <span class="at">nrow =</span> <span class="dv">3</span>)</span>
+<span id="cb16-2"><a></a>D</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     [,1] [,2] [,3]
+[1,]    1    4    7
+[2,]    2    5    8
+[3,]    3    6    9</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a></a><span class="fu">diag</span>(D)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 1 5 9</code></pre>
+</div>
+</div>
+</div></div>
+</section>
+<section id="transposition-of-matrices" class="slide level2" data-background-color="aquamarine">
+<h2>Transposition of Matrices</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<ul>
+<li><strong>Transposition</strong> of a matrix is done by flipping the matrix over its diagonal.</li>
+<li>In math the <strong>transpose</strong> of <span class="math inline">\(A\)</span> being <span class="math inline">\(m\)</span>-by-<span class="math inline">\(n\)</span> is written <span class="math inline">\(A^T\)</span> and is <span class="math inline">\(n\)</span>-by-<span class="math inline">\(m\)</span></li>
+<li>In base R the function <code>t()</code> transposes</li>
+</ul>
+<div class="fragment">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a></a>A <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">12</span>, <span class="at">nrow =</span> <span class="dv">3</span>)</span>
+<span id="cb20-2"><a></a>A</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     [,1] [,2] [,3] [,4]
+[1,]    1    4    7   10
+[2,]    2    5    8   11
+[3,]    3    6    9   12</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a></a><span class="fu">t</span>(A)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     [,1] [,2] [,3]
+[1,]    1    2    3
+[2,]    4    5    6
+[3,]    7    8    9
+[4,]   10   11   12</code></pre>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="fragment">
+<ul>
+<li>Transposes of vectors make rows to columns and vice versa
+<ul>
+<li>When <span class="math inline">\(x\)</span> is a row then <span class="math inline">\(x^T\)</span> is a column vector</li>
+<li><span style="color:blue;"><strong>For Data Frames:</strong> Transposition makes every case a variables and every variable a case.</span></li>
+</ul></li>
+<li>Interesting behavior in R</li>
+</ul>
+</div>
+<div class="fragment">
+<div>
+<div id="webr-1" class="exercise-cell">
+
+</div>
+<script type="webr-1-contents">
+eyJhdHRyIjp7ImVkaXQiOnRydWUsImV2YWwiOnRydWV9LCJjb2RlIjoieCA8LSAxOjRcbnhcbnQoeClcbnQodCh4KSkifQ==
+</script>
+</div>
+</div>
+</div></div>
+</section>
+<section id="matrix-and-vector-manipulation" class="slide level2" data-background-color="aquamarine">
+<h2>Matrix and Vector manipulation</h2>
+<ul>
+<li>Matrices of equal dimension and vectors of equal length are <strong>added</strong> (<span class="math inline">\(A+B\)</span>, <span class="math inline">\(x+y\)</span>) and <strong>subtracted</strong> element-wise
+<ul>
+<li>We do it a lot in data science. For example: Create a new column as the sum of two existing ones</li>
+</ul></li>
+<li>Matrices and vectors can be <strong>scaled</strong> by single numbers (<span class="math inline">\(\alpha A\)</span>, <span class="math inline">\(\alpha x\)</span>) (<em>Scalar product</em>)
+<ul>
+<li>We do it a lot in data science.</li>
+</ul></li>
+</ul>
+<p><span style="color:blue;"><strong>Think vectorized!</strong></span></p>
+</section>
+<section id="matrix-multiplication" class="slide level2" data-background-color="aquamarine">
+<h2>Matrix Multiplication</h2>
+<ul>
+<li><strong>Matrix multiplication</strong> <span class="math inline">\(A\cdot B\)</span> is a bit more complicated than addition and scalar multiplication.
+<ul>
+<li>Matrix multiplication is different from multiplying numbers because <span class="math inline">\(A\cdot B \neq B\cdot A\)</span></li>
+</ul></li>
+<li>You have to think row-wise on <span class="math inline">\(A\)</span> and column-wise on <span class="math inline">\(B\)</span></li>
+</ul>
+
+<img data-src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/MatrixMultiplication.png/450px-MatrixMultiplication.png" class="r-stretch"></section>
+<section id="matrix-multiplication-in-r" class="slide level2">
+<h2>Matrix Multiplication in R</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a></a>A <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>, <span class="at">nrow =</span> <span class="dv">2</span>)</span>
+<span id="cb24-2"><a></a>B <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">7</span><span class="sc">:</span><span class="dv">12</span>, <span class="at">nrow =</span> <span class="dv">3</span>)</span>
+<span id="cb24-3"><a></a>A</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     [,1] [,2] [,3]
+[1,]    1    3    5
+[2,]    2    4    6</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a></a>B</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     [,1] [,2]
+[1,]    7   10
+[2,]    8   11
+[3,]    9   12</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a></a>A <span class="sc">%*%</span> B</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     [,1] [,2]
+[1,]   76  103
+[2,]  100  136</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a></a>B <span class="sc">%*%</span> A</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     [,1] [,2] [,3]
+[1,]   27   61   95
+[2,]   30   68  106
+[3,]   33   75  117</code></pre>
+</div>
+</div>
+<div>
+<div id="webr-2" class="exercise-cell">
+
+</div>
+<script type="webr-2-contents">
+eyJhdHRyIjp7ImVkaXQiOnRydWUsImV2YWwiOnRydWV9LCJjb2RlIjoiQSAlKiUgQiJ9
+</script>
+</div>
+</section>
+<section id="length-and-inner-product-of-vectors" class="slide level2" data-background-color="aquamarine">
+<h2>Length and Inner Product of Vectors</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<ul>
+<li>The <strong>dot product</strong> (or <strong>scalar product</strong>) of two vectors <span class="math inline">\(x\)</span> and <span class="math inline">\(y\)</span> is <span class="math inline">\(x^Ty = \sum_{i=1}^n x_i y_i\)</span>.
+<ul>
+<li>In <span class="math inline">\(A\cdot B\)</span> each element of the new matrix is an inner product of a row of <span class="math inline">\(A\)</span> and a column of <span class="math inline">\(B\)</span>.</li>
+</ul></li>
+<li>The <strong>length</strong> of a vector <span class="math inline">\(x\)</span> is <span class="math inline">\(\|x\| = \sqrt{x^Tx} = \sqrt{\sum_{i=1}^n x_i^2}\)</span>.
+<ul>
+<li>The length of a vector is the square root of the inner product of the vector with itself.
+<ul>
+<li>This is the Euclidean distance (derived from <em>Pythagorean theorem</em>)</li>
+</ul></li>
+</ul></li>
+</ul>
+</div><div class="column" style="width:50%;">
+<ul>
+<li>Think of an dot product as relating the length of the vectors and their angle like this</li>
+</ul>
+<p><img data-src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/Inner-product-angle.png/450px-Inner-product-angle.png"></p>
+<p>(In the graphic <span class="math inline">\(x\cdot y\)</span> stands for <span class="math inline">\(x^Ty\)</span>)</p>
+</div></div>
+</section>
+<section id="orthogonality-of-vectors" class="slide level2" data-background-color="aquamarine">
+<h2>Orthogonality of Vectors</h2>
+<div class="columns">
+<div class="column" style="width:65%;">
+<ul>
+<li>Two vectors are <strong>orthogonal</strong> if their inner product is zero <span class="math inline">\(x^Ty = 0\)</span>.</li>
+<li>This term can also be used for data!</li>
+</ul>
+<p>Think of palmer penguins dummy variables</p>
+<ul>
+<li>Which rows are orthogonal and what does it mean?</li>
+<li>Which columns are orthogonal and what does it mean?</li>
+</ul>
+</div><div class="column" style="width:35%;">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: right;">ID</th>
+<th style="text-align: center;">sex male</th>
+<th style="text-align: center;">species Chinstrap</th>
+<th style="text-align: center;">species Gentoo</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">3</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">4</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">5</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">6</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">7</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+</tr>
+</tbody>
+</table>
+</div></div>
+</section>
+<section id="linear-models-in-matrix-language" class="slide level2 scrollable">
+<h2>Linear Models in Matrix Language</h2>
+<p>This is the equation of a model:</p>
+<p>average <code>flipper_length_mm</code> <span class="math inline">\(= \beta_0 + \beta_1\cdot\)</span> <code>body_mass_g</code> <span class="math inline">\(+ \beta_2\cdot\)</span> <code>bill_length_mm</code> $ + _3$ <code>bill_length_mm</code></p>
+<p>More mathy renamed: <span class="math inline">\(Y = \beta_0 + \beta_1X_1+ \beta_2X_2 + \beta_3X_3+ \varepsilon\)</span><br>
+We also add <span class="math inline">\(\varepsilon\)</span> as the unknown error the model cannot capture. (So, we do not need to write “average” <span class="math inline">\(Y\)</span>)</p>
+<div class="fragment">
+<p>For matrix description we join <span class="math inline">\(X_1\)</span>, <span class="math inline">\(X_2\)</span>, and <span class="math inline">\(X_3\)</span> as columns in the matrix <span class="math inline">\(X\)</span> and put a matrix of ones as <span class="math inline">\(X_0\)</span> for the intercept as another column, and the intercept <span class="math inline">\(\beta_0\)</span> and the coefficients <span class="math inline">\(\beta_1\)</span>, <span class="math inline">\(\beta_2\)</span>, and <span class="math inline">\(\beta_3\)</span> into a vector <span class="math inline">\(\beta\)</span>.</p>
+<p><span class="red"><strong>The matrix form:</strong></span> <span class="math inline">\(Y = X\cdot\beta + \varepsilon\)</span></p>
+<p>Let’s extract these vectors and matrices and test the matrix multiplication.</p>
+</div>
+<div class="fragment">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a></a>penguins <span class="ot">&lt;-</span> <span class="fu">na.omit</span>(penguins)</span>
+<span id="cb32-2"><a></a></span>
+<span id="cb32-3"><a></a>peng_fit <span class="ot">&lt;-</span> <span class="fu">linear_reg</span>() <span class="sc">|&gt;</span></span>
+<span id="cb32-4"><a></a>  <span class="fu">set_engine</span>(<span class="st">"lm"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb32-5"><a></a>  <span class="fu">fit</span>(</span>
+<span id="cb32-6"><a></a>    flipper_length_mm <span class="sc">~</span> body_mass_g <span class="sc">+</span> bill_length_mm <span class="sc">+</span> bill_depth_mm,</span>
+<span id="cb32-7"><a></a>    <span class="at">data =</span> penguins</span>
+<span id="cb32-8"><a></a>  )</span>
+<span id="cb32-9"><a></a></span>
+<span id="cb32-10"><a></a>beta <span class="ot">&lt;-</span> peng_fit<span class="sc">$</span>fit<span class="sc">$</span>coefficients</span>
+<span id="cb32-11"><a></a>beta</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   (Intercept)    body_mass_g bill_length_mm  bill_depth_mm 
+  156.78217410     0.01096719     0.58843506    -1.62201792 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a></a>X <span class="ot">&lt;-</span> penguins <span class="sc">|&gt;</span></span>
+<span id="cb34-2"><a></a>  <span class="fu">select</span>(body_mass_g, bill_length_mm, bill_depth_mm) <span class="sc">|&gt;</span></span>
+<span id="cb34-3"><a></a>  <span class="fu">mutate</span>(<span class="at">intercept =</span> <span class="dv">1</span>) <span class="sc">|&gt;</span> <span class="co"># We add a column of ones for the intercept</span></span>
+<span id="cb34-4"><a></a>  <span class="fu">select</span>(intercept, <span class="fu">everything</span>()) <span class="sc">|&gt;</span></span>
+<span id="cb34-5"><a></a>  <span class="fu">as.matrix</span>()</span>
+<span id="cb34-6"><a></a>Y <span class="ot">&lt;-</span> <span class="fu">matrix</span>(penguins<span class="sc">$</span>flipper_length_mm, <span class="at">ncol =</span> <span class="dv">1</span>)</span>
+<span id="cb34-7"><a></a></span>
+<span id="cb34-8"><a></a><span class="co"># These are our predictions in computed in matrix language</span></span>
+<span id="cb34-9"><a></a>X <span class="sc">%*%</span> beta</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>           [,1]
+  [1,] 190.5852
+  [2,] 193.4776
+  [3,] 186.9432
+  [4,] 184.9096
+  [5,] 186.5244
+  [6,] 190.5565
+  [7,] 199.3289
+  [8,] 187.5144
+  [9,] 186.7843
+ [10,] 191.1731
+ [11,] 190.0256
+ [12,] 186.5731
+ [13,] 197.5673
+ [14,] 183.6451
+ [15,] 195.0390
+ [16,] 186.6305
+ [17,] 188.1163
+ [18,] 188.4396
+ [19,] 193.2223
+ [20,] 193.3901
+ [21,] 188.5731
+ [22,] 189.4366
+ [23,] 186.6747
+ [24,] 183.4610
+ [25,] 193.2781
+ [26,] 188.5810
+ [27,] 192.0855
+ [28,] 187.3452
+ [29,] 192.9651
+ [30,] 187.0928
+ [31,] 191.1381
+ [32,] 190.4935
+ [33,] 190.5403
+ [34,] 183.7941
+ [35,] 200.2188
+ [36,] 183.6104
+ [37,] 193.7173
+ [38,] 181.9568
+ [39,] 199.0341
+ [40,] 184.0437
+ [41,] 200.0394
+ [42,] 187.7112
+ [43,] 186.7685
+ [44,] 192.8001
+ [45,] 189.7597
+ [46,] 196.8812
+ [47,] 186.1801
+ [48,] 194.2842
+ [49,] 179.5295
+ [50,] 191.5525
+ [51,] 190.2794
+ [52,] 191.8540
+ [53,] 182.5911
+ [54,] 189.0538
+ [55,] 184.9239
+ [56,] 195.1156
+ [57,] 190.8149
+ [58,] 195.8633
+ [59,] 181.7212
+ [60,] 195.3852
+ [61,] 188.1350
+ [62,] 194.9518
+ [63,] 184.4314
+ [64,] 198.7156
+ [65,] 185.1583
+ [66,] 193.0700
+ [67,] 191.1190
+ [68,] 198.5902
+ [69,] 189.8649
+ [70,] 198.5704
+ [71,] 194.1779
+ [72,] 189.9769
+ [73,] 190.9026
+ [74,] 194.4435
+ [75,] 184.3383
+ [76,] 205.0243
+ [77,] 189.5591
+ [78,] 192.0313
+ [79,] 186.5990
+ [80,] 187.0911
+ [81,] 188.1884
+ [82,] 186.7111
+ [83,] 191.4969
+ [84,] 188.6603
+ [85,] 187.5265
+ [86,] 198.7673
+ [87,] 186.3409
+ [88,] 199.5297
+ [89,] 186.2144
+ [90,] 197.2931
+ [91,] 189.6106
+ [92,] 198.1961
+ [93,] 181.9497
+ [94,] 197.1607
+ [95,] 189.1961
+ [96,] 200.2876
+ [97,] 186.7380
+ [98,] 193.1952
+ [99,] 180.9934
+[100,] 188.4204
+[101,] 192.7240
+[102,] 189.5921
+[103,] 186.4481
+[104,] 203.7526
+[105,] 194.3878
+[106,] 201.1369
+[107,] 186.5283
+[108,] 196.8695
+[109,] 189.2805
+[110,] 196.9167
+[111,] 183.7263
+[112,] 186.8806
+[113,] 186.9551
+[114,] 187.2632
+[115,] 184.7315
+[116,] 185.2354
+[117,] 190.6998
+[118,] 193.6339
+[119,] 185.1549
+[120,] 193.7231
+[121,] 186.9835
+[122,] 198.6782
+[123,] 185.4446
+[124,] 197.4046
+[125,] 186.8687
+[126,] 189.3862
+[127,] 186.8144
+[128,] 197.9193
+[129,] 188.2167
+[130,] 195.3536
+[131,] 184.1660
+[132,] 191.4293
+[133,] 189.0794
+[134,] 197.7195
+[135,] 189.9892
+[136,] 190.8849
+[137,] 183.9796
+[138,] 194.0100
+[139,] 184.3825
+[140,] 189.4297
+[141,] 196.2899
+[142,] 186.5848
+[143,] 186.9307
+[144,] 190.7935
+[145,] 190.8079
+[146,] 195.0637
+[147,] 211.8508
+[148,] 222.2780
+[149,] 211.3725
+[150,] 224.0623
+[151,] 220.4953
+[152,] 212.1479
+[153,] 212.4582
+[154,] 216.4746
+[155,] 208.7820
+[156,] 215.8229
+[157,] 209.6250
+[158,] 220.3689
+[159,] 212.3318
+[160,] 225.7391
+[161,] 206.1133
+[162,] 224.4844
+[163,] 205.1131
+[164,] 230.1718
+[165,] 213.0911
+[166,] 219.6210
+[167,] 225.6398
+[168,] 214.6373
+[169,] 208.8808
+[170,] 213.7832
+[171,] 215.6136
+[172,] 215.3492
+[173,] 222.5437
+[174,] 212.3990
+[175,] 222.2550
+[176,] 217.3760
+[177,] 210.4804
+[178,] 215.1857
+[179,] 230.6301
+[180,] 218.1495
+[181,] 218.0464
+[182,] 213.9155
+[183,] 212.4255
+[184,] 208.3212
+[185,] 218.6478
+[186,] 203.0071
+[187,] 222.5293
+[188,] 208.3756
+[189,] 213.7325
+[190,] 221.5760
+[191,] 213.6311
+[192,] 207.0721
+[193,] 219.9309
+[194,] 217.5628
+[195,] 215.8777
+[196,] 214.3615
+[197,] 220.5769
+[198,] 208.2192
+[199,] 216.7685
+[200,] 214.5266
+[201,] 213.6670
+[202,] 207.1685
+[203,] 214.0617
+[204,] 207.4873
+[205,] 222.4904
+[206,] 207.1166
+[207,] 217.9259
+[208,] 209.3833
+[209,] 225.2332
+[210,] 212.2457
+[211,] 221.3493
+[212,] 223.2427
+[213,] 210.8923
+[214,] 223.1535
+[215,] 212.6144
+[216,] 213.6180
+[217,] 215.7740
+[218,] 217.1679
+[219,] 211.3011
+[220,] 223.0376
+[221,] 212.1493
+[222,] 226.2155
+[223,] 213.0898
+[224,] 222.0331
+[225,] 212.8783
+[226,] 222.1427
+[227,] 212.8125
+[228,] 219.0883
+[229,] 212.9132
+[230,] 220.0300
+[231,] 209.4123
+[232,] 222.0624
+[233,] 215.4897
+[234,] 220.7333
+[235,] 214.6902
+[236,] 218.9848
+[237,] 212.1309
+[238,] 221.7599
+[239,] 212.3148
+[240,] 218.2384
+[241,] 214.2364
+[242,] 214.1634
+[243,] 212.6286
+[244,] 217.6657
+[245,] 214.1819
+[246,] 223.5177
+[247,] 213.9768
+[248,] 221.6636
+[249,] 218.5260
+[250,] 209.0221
+[251,] 222.8963
+[252,] 209.7281
+[253,] 220.9130
+[254,] 216.6794
+[255,] 225.5510
+[256,] 208.7219
+[257,] 220.9673
+[258,] 209.0789
+[259,] 227.4107
+[260,] 225.0243
+[261,] 216.3481
+[262,] 214.3170
+[263,] 224.0350
+[264,] 216.4030
+[265,] 219.2534
+[266,] 193.4955
+[267,] 197.3466
+[268,] 195.8564
+[269,] 191.8247
+[270,] 196.5295
+[271,] 197.8279
+[272,] 190.0317
+[273,] 198.5751
+[274,] 198.7079
+[275,] 195.2694
+[276,] 197.0067
+[277,] 195.6785
+[278,] 196.9563
+[279,] 202.4394
+[280,] 195.2626
+[281,] 199.1237
+[282,] 190.1318
+[283,] 202.6181
+[284,] 191.7528
+[285,] 204.4681
+[286,] 193.1528
+[287,] 194.2244
+[288,] 187.0819
+[289,] 196.7652
+[290,] 191.4197
+[291,] 202.0763
+[292,] 193.9415
+[293,] 196.7667
+[294,] 195.7923
+[295,] 205.3119
+[296,] 189.0187
+[297,] 202.0963
+[298,] 191.4431
+[299,] 201.2639
+[300,] 195.3398
+[301,] 200.2550
+[302,] 197.3325
+[303,] 206.4476
+[304,] 187.0657
+[305,] 205.3377
+[306,] 197.3066
+[307,] 195.6128
+[308,] 194.6865
+[309,] 194.3668
+[310,] 198.0038
+[311,] 205.4714
+[312,] 194.5171
+[313,] 200.9829
+[314,] 192.3982
+[315,] 198.3298
+[316,] 194.9507
+[317,] 199.5298
+[318,] 195.0946
+[319,] 199.0792
+[320,] 190.4699
+[321,] 194.8414
+[322,] 192.0973
+[323,] 197.9310
+[324,] 197.5030
+[325,] 190.8070
+[326,] 199.0130
+[327,] 197.5879
+[328,] 196.1296
+[329,] 201.3697
+[330,] 190.3090
+[331,] 197.8490
+[332,] 200.8218
+[333,] 197.3910</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a></a><span class="co"># They are the same as the fitted values</span></span>
+<span id="cb36-2"><a></a>peng_fit<span class="sc">$</span>fit<span class="sc">$</span>fitted.values</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>       1        2        3        4        5        6        7        8 
+190.5852 193.4776 186.9432 184.9096 186.5244 190.5565 199.3289 187.5144 
+       9       10       11       12       13       14       15       16 
+186.7843 191.1731 190.0256 186.5731 197.5673 183.6451 195.0390 186.6305 
+      17       18       19       20       21       22       23       24 
+188.1163 188.4396 193.2223 193.3901 188.5731 189.4366 186.6747 183.4610 
+      25       26       27       28       29       30       31       32 
+193.2781 188.5810 192.0855 187.3452 192.9651 187.0928 191.1381 190.4935 
+      33       34       35       36       37       38       39       40 
+190.5403 183.7941 200.2188 183.6104 193.7173 181.9568 199.0341 184.0437 
+      41       42       43       44       45       46       47       48 
+200.0394 187.7112 186.7685 192.8001 189.7597 196.8812 186.1801 194.2842 
+      49       50       51       52       53       54       55       56 
+179.5295 191.5525 190.2794 191.8540 182.5911 189.0538 184.9239 195.1156 
+      57       58       59       60       61       62       63       64 
+190.8149 195.8633 181.7212 195.3852 188.1350 194.9518 184.4314 198.7156 
+      65       66       67       68       69       70       71       72 
+185.1583 193.0700 191.1190 198.5902 189.8649 198.5704 194.1779 189.9769 
+      73       74       75       76       77       78       79       80 
+190.9026 194.4435 184.3383 205.0243 189.5591 192.0313 186.5990 187.0911 
+      81       82       83       84       85       86       87       88 
+188.1884 186.7111 191.4969 188.6603 187.5265 198.7673 186.3409 199.5297 
+      89       90       91       92       93       94       95       96 
+186.2144 197.2931 189.6106 198.1961 181.9497 197.1607 189.1961 200.2876 
+      97       98       99      100      101      102      103      104 
+186.7380 193.1952 180.9934 188.4204 192.7240 189.5921 186.4481 203.7526 
+     105      106      107      108      109      110      111      112 
+194.3878 201.1369 186.5283 196.8695 189.2805 196.9167 183.7263 186.8806 
+     113      114      115      116      117      118      119      120 
+186.9551 187.2632 184.7315 185.2354 190.6998 193.6339 185.1549 193.7231 
+     121      122      123      124      125      126      127      128 
+186.9835 198.6782 185.4446 197.4046 186.8687 189.3862 186.8144 197.9193 
+     129      130      131      132      133      134      135      136 
+188.2167 195.3536 184.1660 191.4293 189.0794 197.7195 189.9892 190.8849 
+     137      138      139      140      141      142      143      144 
+183.9796 194.0100 184.3825 189.4297 196.2899 186.5848 186.9307 190.7935 
+     145      146      147      148      149      150      151      152 
+190.8079 195.0637 211.8508 222.2780 211.3725 224.0623 220.4953 212.1479 
+     153      154      155      156      157      158      159      160 
+212.4582 216.4746 208.7820 215.8229 209.6250 220.3689 212.3318 225.7391 
+     161      162      163      164      165      166      167      168 
+206.1133 224.4844 205.1131 230.1718 213.0911 219.6210 225.6398 214.6373 
+     169      170      171      172      173      174      175      176 
+208.8808 213.7832 215.6136 215.3492 222.5437 212.3990 222.2550 217.3760 
+     177      178      179      180      181      182      183      184 
+210.4804 215.1857 230.6301 218.1495 218.0464 213.9155 212.4255 208.3212 
+     185      186      187      188      189      190      191      192 
+218.6478 203.0071 222.5293 208.3756 213.7325 221.5760 213.6311 207.0721 
+     193      194      195      196      197      198      199      200 
+219.9309 217.5628 215.8777 214.3615 220.5769 208.2192 216.7685 214.5266 
+     201      202      203      204      205      206      207      208 
+213.6670 207.1685 214.0617 207.4873 222.4904 207.1166 217.9259 209.3833 
+     209      210      211      212      213      214      215      216 
+225.2332 212.2457 221.3493 223.2427 210.8923 223.1535 212.6144 213.6180 
+     217      218      219      220      221      222      223      224 
+215.7740 217.1679 211.3011 223.0376 212.1493 226.2155 213.0898 222.0331 
+     225      226      227      228      229      230      231      232 
+212.8783 222.1427 212.8125 219.0883 212.9132 220.0300 209.4123 222.0624 
+     233      234      235      236      237      238      239      240 
+215.4897 220.7333 214.6902 218.9848 212.1309 221.7599 212.3148 218.2384 
+     241      242      243      244      245      246      247      248 
+214.2364 214.1634 212.6286 217.6657 214.1819 223.5177 213.9768 221.6636 
+     249      250      251      252      253      254      255      256 
+218.5260 209.0221 222.8963 209.7281 220.9130 216.6794 225.5510 208.7219 
+     257      258      259      260      261      262      263      264 
+220.9673 209.0789 227.4107 225.0243 216.3481 214.3170 224.0350 216.4030 
+     265      266      267      268      269      270      271      272 
+219.2534 193.4955 197.3466 195.8564 191.8247 196.5295 197.8279 190.0317 
+     273      274      275      276      277      278      279      280 
+198.5751 198.7079 195.2694 197.0067 195.6785 196.9563 202.4394 195.2626 
+     281      282      283      284      285      286      287      288 
+199.1237 190.1318 202.6181 191.7528 204.4681 193.1528 194.2244 187.0819 
+     289      290      291      292      293      294      295      296 
+196.7652 191.4197 202.0763 193.9415 196.7667 195.7923 205.3119 189.0187 
+     297      298      299      300      301      302      303      304 
+202.0963 191.4431 201.2639 195.3398 200.2550 197.3325 206.4476 187.0657 
+     305      306      307      308      309      310      311      312 
+205.3377 197.3066 195.6128 194.6865 194.3668 198.0038 205.4714 194.5171 
+     313      314      315      316      317      318      319      320 
+200.9829 192.3982 198.3298 194.9507 199.5298 195.0946 199.0792 190.4699 
+     321      322      323      324      325      326      327      328 
+194.8414 192.0973 197.9310 197.5030 190.8070 199.0130 197.5879 196.1296 
+     329      330      331      332      333 
+201.3697 190.3090 197.8490 200.8218 197.3910 </code></pre>
+</div>
+</div>
+</div>
+</section>
+<section id="estimation-of-parameters" class="slide level2 scrollable">
+<h2>Estimation of parameters</h2>
+<p>We do not derive it here, but as a pointer to study more relations between data manipulation and matrix thinking:</p>
+<p>The coefficients-vector <span class="math inline">\(\beta\)</span> has the following relation</p>
+<p><span class="math inline">\(X^TX \cdot \beta = X^T\cdot Y\)</span></p>
+<p>This is the classical form of a systems of linear equations where we want to know <span class="math inline">\(x\)</span> in an equation <span class="math inline">\(Ax = b\)</span>.</p>
+<p>We can solve this in R and can compare it to the coefficients</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a></a><span class="fu">t</span>(X) <span class="sc">%*%</span> X</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>               intercept body_mass_g bill_length_mm bill_depth_mm
+intercept          333.0     1400950        14649.6       5715.90
+body_mass_g    1400950.0  6109136250     62493450.0   23798630.00
+bill_length_mm   14649.6    62493450       654405.7     250640.99
+bill_depth_mm     5715.9    23798630       250641.0      99400.11</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a></a><span class="fu">t</span>(X) <span class="sc">%*%</span> Y</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                    [,1]
+intercept          66922
+body_mass_g    284815600
+bill_length_mm   2960705
+bill_depth_mm    1143413</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a></a><span class="fu">solve</span>(<span class="fu">t</span>(X) <span class="sc">%*%</span> X, <span class="fu">t</span>(X) <span class="sc">%*%</span> Y)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                       [,1]
+intercept      156.78217410
+body_mass_g      0.01096719
+bill_length_mm   0.58843506
+bill_depth_mm   -1.62201792</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a></a><span class="co"># Our original coefficients</span></span>
+<span id="cb44-2"><a></a>beta</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   (Intercept)    body_mass_g bill_length_mm  bill_depth_mm 
+  156.78217410     0.01096719     0.58843506    -1.62201792 </code></pre>
+</div>
+</div>
+</section>
+<section id="summary-matrices-in-data-science" class="slide level2">
+<h2>Summary Matrices in Data Science</h2>
+<ul>
+<li>Knowledge in linear algebra can be gained by practice with our computational tools.</li>
+<li>Studying linear algebra helps to understand the mathematical background of data science methods.</li>
+</ul>
+<div class="fragment">
+<p>Three fundamental matrix operations in data science:</p>
+<ul>
+<li class="fragment">Solving <strong>Linear Systems</strong> of the type <span class="math inline">\(Ax = b\)</span> is a fundamental matrix operation, e.g.&nbsp;for fitting linear models.</li>
+<li class="fragment">Solving the <strong>Eigenvalue Problem</strong> <span class="math inline">\(Ax = \lambda x\)</span> (<span class="math inline">\(\lambda\)</span> is one number) is another fundamental one that appears in PCA. PCA is the eigen-decomposition of the correlation matrix.</li>
+<li class="fragment">Finally, every matrix can be decomposed via the <strong>Singular Value Decomposition</strong> (SVD) <span class="math inline">\(A = U\Sigma V^T\)</span> where <span class="math inline">\(U\)</span> and <span class="math inline">\(V\)</span> are orthogonal matrices and <span class="math inline">\(\Sigma\)</span> is a diagonal matrix with singular values on the diagonal. SVD is used in recommender systems or for dimensionality reduction.</li>
+</ul>
+</div>
+</section></section>
+<section>
+<section id="probability-for-data-science" class="title-slide slide level1 center" data-background-color="aquamarine">
+<h1>Probability for Data Science</h1>
+
+</section>
+<section id="probability-topics-for-data-science" class="slide level2" data-background-color="aquamarine">
+<h2>Probability Topics for Data Science</h2>
+<ul>
+<li class="fragment">The concept of probability and the relation to statistics and data
+<ul>
+<li class="fragment">Probability: <span class="fragment">Given a probabilistic model, what data will we see?<br>
+<em>What footprints does the animal leave?</em></span><br>
+</li>
+<li class="fragment">Statistics: <span class="fragment">Given data, what probabilistic model could produce it?<br>
+<em>What animal could have left these footprints?</em></span></li>
+</ul></li>
+<li class="fragment">Probabilistic simulations
+<ul>
+<li class="fragment">Resampling: <span class="fragment">Bootstrapping (p-values, confidence intervals), cross-validation</span></li>
+</ul></li>
+<li class="fragment">The confusion matrix: Conditional probabilities and Bayes’ theorem
+<ul>
+<li class="fragment"><span class="fragment">Sensitivity, specificity, positive and negative predictive value</span></li>
+</ul></li>
+<li class="fragment">Random variables: A probabilistic view on variables in a data frame
+<ul>
+<li class="fragment">Modeling distributions of variables: The concepts of discrete and continuous probability distributions.</li>
+</ul></li>
+<li class="fragment">The central limit theorem or why the normal distribution is so important.</li>
+</ul>
+</section>
+<section id="sample-space-atomic-events-events" class="slide level2" data-background-color="aquamarine">
+<h2>Sample space, atomic events, events</h2>
+<p>Speaking precisely about probability you need to know <strong>sample space</strong> and <strong>events</strong>. The <strong>sample space</strong> <span class="math inline">\(S\)</span> is a set of <strong>atomic events</strong>.</p>
+<p>Examples for sample spaces:</p>
+<ul>
+<li class="fragment"><span style="color:blue;">Coin toss</span>: Atomic events <span class="math inline">\(H\)</span> (HEADS) and <span class="math inline">\(T\)</span> (TAILS), sample space <span class="math inline">\(S = \{H,T\}\)</span>.<br>
+</li>
+<li class="fragment"><span style="color:blue;">Two successive coin tosses</span>: Atomic events <span class="math inline">\(HH\)</span>, <span class="math inline">\(HT\)</span>, <span class="math inline">\(TH\)</span>, <span class="math inline">\(TT\)</span>; sample space <span class="math inline">\(S = \{HH,HT, TH, TT\}\)</span>. <strong>Important:</strong> Atomic events are <em>not</em> just <span class="math inline">\(H\)</span> and <span class="math inline">\(T\)</span>.</li>
+<li class="fragment">Selection <span style="color:blue;">person from a group</span> of <span class="math inline">\(N\)</span> individuals labeled <span class="math inline">\(1,\dots,N\)</span>, sample space <span class="math inline">\(S = \{1,\dots,N\}\)</span>.</li>
+<li class="fragment"><span style="color:blue;">COVID-19 Rapid Test + PCR Test for confirmation</span>: Atomic events <em>true positive</em> <span class="math inline">\(TP\)</span> (positive test confirmed), <em>false positive</em> <span class="math inline">\(FP\)</span> (positive test not confirmed), <em>false negative</em> <span class="math inline">\(FN\)</span> (negative test not confirmed), <em>true negative</em> <span class="math inline">\(TN\)</span> (negative test confirmed), sample space <span class="math inline">\(S = \{TP, FP, FN, TN\}\)</span>.</li>
+</ul>
+<div class="fragment">
+<p>An <span class="red"><strong>event</strong></span> <span class="math inline">\(A\)</span> is a <em>subset</em> of the sample space <span class="math inline">\(A \subset S\)</span>.</p>
+</div>
+</section>
+<section id="example-events" class="slide level2" data-background-color="aquamarine">
+<h2>Example events</h2>
+<p><span style="color:blue;">Coin Toss</span> <span class="math inline">\(S = \{H,T\}\)</span>: The 4 events are the two atomic events, the whole sample space and the empty set <span class="math inline">\(\{\} = \emptyset \subset \{H,T\}\)</span>. Interpretation:</p>
+<ul>
+<li><span class="math inline">\(\{H,T\}\)</span> = “The coin comes up HEAD <em>or</em> TAIL.” (<em>Sure event</em> <span class="math inline">\(\to\)</span> Will have prob. 1)</li>
+<li>Event <span class="math inline">\(\{\}\)</span> = “The coin comes up <em>neither</em> HEADS <em>nor</em> TAILS.” (<em>Impossible event</em> <span class="math inline">\(\to\)</span> Will have prob. 0)</li>
+</ul>
+<div class="fragment">
+<p><span style="color:blue;">Two Successive Coin Tosses</span> <span class="math inline">\(S = \{HH, HT, TH, TT\}\)</span>:</p>
+<ul>
+<li>Event <span class="math inline">\(\{HH, TH\}\)</span> = “The first toss comes up HEAD or TAIL and the second is HEADS.”<br>
+</li>
+<li>Event <span class="math inline">\(\{HT, TH, HH\}\)</span> = “We have HEAD once or twice no matter which coin(s).”</li>
+<li>The event <span class="math inline">\(\{TT, HH\}\)</span> = “Both coins show the same side.”</li>
+</ul>
+</div>
+</section>
+<section id="example-events-1" class="slide level2" data-background-color="aquamarine">
+<h2>Example Events</h2>
+<p><span style="color:blue;">Selection Person from a Group</span>:</p>
+<p>Event <span class="math inline">\(\{2,5,6\}\)</span> = <span class="fragment">“The selected person is <em>either</em> 2, 5, or 6.” (Not all three people which is a different random variable!)</span></p>
+<div class="fragment">
+<p><span style="color:blue;">COVID-19 Rapid Test + PCR Test for confirmation</span>:</p>
+<ul>
+<li>Event <span class="math inline">\(\{TP, FP\}\)</span> = <span class="fragment">“The test is positive.”</span></li>
+<li>Event <span class="math inline">\(\{TN, FP\}\)</span> = <span class="fragment">“The person does not have COVID-19.”</span></li>
+<li>Event <span class="math inline">\(\{TP, TN\}\)</span> = <span class="fragment">“The rapid test delivers the correct result.”</span></li>
+</ul>
+</div>
+</section>
+<section id="the-probability-function" class="slide level2 scrollable" data-background-color="aquamarine">
+<h2>The probability function</h2>
+<ul>
+<li>The <span class="red"><strong>set of all events</strong></span> is the set of all subsets of a sample space <span class="math inline">\(S\)</span>.</li>
+<li>A sample space with <span class="math inline">\(n\)</span> atomic events implies a set of all events with <span class="math inline">\(2^n\)</span> elements! This is HUGE.</li>
+</ul>
+<p>For a set of all events a function<br>
+<span class="math inline">\(\text{Pr}: \text{Set of all subsets of $S$} \to \mathbb{R}\)</span><br>
+is a <span class="red"><strong>probability function</strong></span> when</p>
+<ol type="i">
+<li>The probability of any event is between 0 and 1.</li>
+<li>The probability of the the sure event <span class="math inline">\(S\)</span> is 1. <span class="math inline">\(\text{Pr}(S) = 1\)</span>.</li>
+<li>For events <span class="math inline">\(A_1, A_2, \dots, A_n\)</span> which are <em>pairwise disjoint</em> we can sum up their probabilities: <span class="math inline">\(\text{Pr}(A_1 \cup A_2\cup\dots\cup A_n) = \text{Pr}(A_1) + \text{Pr}(A_2) + \dots + \text{Pr}(A_n)\)</span></li>
+</ol>
+<p><span style="color:blue;">This captures the essence of how we think about probabilities mathematically. Most important: We can only easily add probabilities when they do not share atomic events.</span></p>
+</section>
+<section id="example-probability-function" class="slide level2" data-background-color="aquamarine">
+<h2>Example Probability Function</h2>
+<p><strong>Example <span style="color:blue;">coin tosses</span>:</strong> We can define a probability function <span class="math inline">\(\text{Pr}\)</span> by assigning the same probability to each atomic event.</p>
+<ul>
+<li><span class="math inline">\(\text{Pr}(\{H\}) = \text{Pr}(\{T\}) = 1/2\)</span></li>
+<li><span class="math inline">\(\text{Pr}(\{HH\}) = \text{Pr}(\{HT\}) = \text{Pr}(\{TH\}) = \text{Pr}(\{TT\}) = 1/4\)</span></li>
+</ul>
+<div class="fragment">
+<p>The probability of one or zero HEADs is <span class="math inline">\(\text{Pr}(\{HT, TH, TT\}) = \text{Pr}(\{HT\}) + \text{Pr}(\{TH\}) + \text{Pr}(\{TT\}) = \frac{3}{4}\)</span>.</p>
+</div>
+</section>
+<section id="basic-probability-rules" class="slide level2" data-background-color="aquamarine">
+<h2>Basic probability rules</h2>
+<div class="columns">
+<div class="column" style="width:80%;">
+<ul>
+<li>The probability of an event is the sum the probabilities of its atomic events.<br>
+</li>
+<li><span class="math inline">\(\text{Pr}(\emptyset) = 0\)</span></li>
+</ul>
+<div class="fragment">
+<ul>
+<li>For any events <span class="math inline">\(A,B \subset S\)</span> it holds
+<ul>
+<li><span class="math inline">\(\text{Pr}(A \cup B) = \text{Pr}(A) + \text{Pr}(B) - \text{Pr}(A \cap B)\)</span></li>
+<li><span class="math inline">\(\text{Pr}(A \cap B) = \text{Pr}(A) + \text{Pr}(B) - \text{Pr}(A \cup B)\)</span></li>
+<li><span class="math inline">\(\text{Pr}(A^c) = 1 - \text{Pr}(A)\)</span></li>
+</ul></li>
+</ul>
+</div>
+</div><div class="column fragment" style="width:20%;">
+<p><img data-src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/Venn0111.svg/1280px-Venn0111.svg.png" height="100"> <img data-src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/99/Venn0001.svg/1280px-Venn0001.svg.png" height="100"></p>
+<p><img data-src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/Venn1010.svg/1280px-Venn1010.svg.png" height="100"></p>
+</div></div>
+</section>
+<section id="conditional-probability" class="slide level2" data-background-color="aquamarine">
+<h2>Conditional probability</h2>
+<div class="columns">
+<div class="column" style="width:75%;">
+<p><strong>Definition:</strong> The <strong>conditional probability</strong> of an event <span class="math inline">\(A\)</span> <em>given</em> an event <span class="math inline">\(B\)</span> (write “<span class="math inline">\(A | B\)</span>”) is defined as</p>
+<p><span class="math display">\[\text{Pr}(A|B) = \frac{\text{Pr}(A \cap B)}{\text{Pr}(B)}\]</span></p>
+</div><div class="column" style="width:25%;">
+<p><img data-src="img/conditionalprobability.png" height="150"></p>
+</div></div>
+<p>We want to know the probability of <span class="math inline">\(A\)</span> <em>given</em> that we know that <span class="math inline">\(B\)</span> has happened (or is happening for sure).</p>
+<div class="fragment">
+<p><span style="color:blue;"><strong>Two coin flips:</strong></span> <span class="math inline">\(A\)</span> = “first coin is HEAD”, <span class="math inline">\(B\)</span> = “one or zero HEADS in total”.</p>
+<p>What is <span class="math inline">\(\text{Pr}(A|B)\)</span>?</p>
+</div>
+<div class="fragment">
+<p>Solution: <span class="math inline">\(A = \{HH, HT\}\)</span>, <span class="math inline">\(B = \{TT, HT, TH\}\)</span> <span class="math inline">\(\Rightarrow\)</span> <span class="math inline">\(A \cap B = \{HT\}\)</span><br>
+<span class="math inline">\(\Rightarrow\)</span> <span class="math inline">\(\text{Pr}(A\cap B) = \frac{1}{4}\)</span>, <span class="math inline">\(\text{Pr}(B) = \frac{3}{4}\)</span><br>
+<span class="math inline">\(\Rightarrow\)</span> <span class="math inline">\(\text{Pr}(A|B) = \frac{1/4}{3/4} = \frac{1}{3}\)</span></p>
+</div>
+</section>
+<section id="more-examples-of-conditional-probability" class="slide level2" data-background-color="aquamarine">
+<h2>More examples of conditional probability</h2>
+<p><strong>COVID-19 Example:</strong> What is the probability that a random person in the tested sample has COVID-19 (event <span class="math inline">\(P\)</span> “positive”) <em>given</em> that she has a positive test result (event <span class="math inline">\(PP\)</span> “predicted positive”)?</p>
+<p><span class="math display">\[\text{Pr}(P|PP) = \frac{\text{Pr}(P \cap PP)}{\text{Pr}(PP)}\]</span></p>
+<div class="fragment">
+<p><strong>Definition p-value:</strong> Probability of observed or more extreme outcome <em>given that</em> the null hypothesis (<span class="math inline">\(H_0\)</span>) is true.</p>
+<p><span class="math display">\[\text{p-value} = \text{Pr}(\text{observed or more extreme outcome for test-statistic} | H_0)\]</span></p>
+</div>
+</section>
+<section id="confusion-matrix" class="slide level2" data-background-color="aquamarine">
+<h2>Confusion Matrix</h2>
+<p><a href="https://en.wikipedia.org/wiki/Confusion_matrix"><strong>Confusion matrix</strong></a> of statistical classification, large version:</p>
+
+<img data-src="img/confusion_large.png" class="r-stretch"></section>
+<section id="probabilities-in-confusion-matrix" class="slide level2" data-background-color="aquamarine">
+<h2>4 probabilities in confusion matrix</h2>
+<div class="columns">
+<div class="column" style="width:35%;">
+<p><img data-src="img/confusion_small.png"></p>
+</div><div class="column" style="width:65%;">
+<p><span style="color:blue;"><strong>Sensitivity and Specificity</strong></span></p>
+<p><span style="border-width:1px; border-style:solid;"><span class="math inline">\(\to \atop \ \)</span></span> <strong>Sensitivity</strong> is the <em>true positive rate</em>: TP / (TP + FN)<br>
+<span style="border-width:1px; border-style:solid;"><span class="math inline">\(\ \atop \to\)</span></span> <strong>Specificity</strong> is the <em>true negative rate</em>: TN / (TN + FP)</p>
+<p><span style="color:blue;"><strong>Positive/negative predictive value</strong></span></p>
+<p><span style="border-width:1px; border-style:solid;padding-left:2px;padding-right:2px;"><span class="math inline">\(\scriptsize\downarrow \ \)</span></span> <strong>Positive predictive value</strong>: TP / (TP + FP)<br>
+<span style="border-width:1px; border-style:solid;padding-left:2px;padding-right:2px;"><span class="math inline">\(\scriptsize\ \downarrow\)</span></span> <strong>Negative predictive value</strong>: TN / (TN + FN)</p>
+</div></div>
+<div class="fragment">
+<p><strong>Sensitivity</strong>: <span class="math inline">\(\text{Pr}(PP|P)\)</span> positive test <em>given</em> the person has condition<br>
+<strong>Specificity</strong>: <span class="math inline">\(\text{Pr}(PN|N)\)</span> negative test <em>given</em> the person does not have condition</p>
+</div>
+<div class="fragment">
+<p><strong>Positive predictive value</strong>: <span class="math inline">\(\text{Pr}(P|PP)\)</span> having the condition <em>given</em> the test is positive<br>
+<strong>Negative predictive value</strong>: <span class="math inline">\(\text{Pr}(N|PN)\)</span> not having the condition <em>given</em> the test is negative</p>
+</div>
+</section>
+<section id="prevalence" class="slide level2" data-background-color="aquamarine">
+<h2>Prevalence</h2>
+<ul>
+<li>The rate (or probability) of the positive conditions in the population is also called <strong>Prevalence</strong>:</li>
+</ul>
+<p><span class="math display">\[\text{Pr}(P) = \frac{P}{N} = \frac{TP + FN}{N}\]</span></p>
+<ul>
+<li><p>Sensitivity and Specificity are properties of the test (or classifier) and are independent of the prevalence of the condition in the population of interest.</p></li>
+<li><p>The Positive/Negative Predictive Values are not!</p></li>
+</ul>
+</section>
+<section id="how-the-positive-predictive-value-ppv-depends-on-prevalence" class="slide level2" data-background-color="aquamarine">
+<h2>How the positive predictive value (PPV) depends on prevalence</h2>
+<p>PPV answers the question: <em>Given my test is positive, what is the probability that I have it?</em></p>
+<div class="fragment">
+<p>We assume a test with sensitivity 0.9 and specificity 0.99. <span class="math inline">\(N = 1000\)</span> people were tested.</p>
+<div class="columns">
+<div class="column" style="width:33%;">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>&nbsp;</th>
+<th>PP</th>
+<th>PN</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>P</strong></td>
+<td>TP</td>
+<td>FN</td>
+</tr>
+<tr class="even">
+<td><strong>N</strong></td>
+<td>FP</td>
+<td>TN</td>
+</tr>
+</tbody>
+</table>
+<p>Sensitivity = TP / P<br>
+Specificity = TN / N<br>
+PPV = TP / PP<br>
+Prevalence = P / N</p>
+</div><div class="column" style="width:33%;">
+<div class="fragment">
+<p><strong>Prevalence = 0.1</strong></p>
+<p><span class="math inline">\(P\)</span> = 100 <span class="math inline">\(N\)</span> = 900</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>&nbsp;</th>
+<th>PP</th>
+<th>PN</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>P</strong></td>
+<td>90</td>
+<td>10</td>
+</tr>
+<tr class="even">
+<td><strong>N</strong></td>
+<td>9</td>
+<td>891</td>
+</tr>
+</tbody>
+</table>
+<p>PPV = 90 / (90 + 9) = 0.909</p>
+<p>From the positive tests 90.9% have COVID-19.</p>
+</div>
+</div><div class="column" style="width:33%;">
+<div class="fragment">
+<p><strong>Prevalence = 0.01</strong></p>
+<p><span class="math inline">\(P\)</span> = 10 <span class="math inline">\(N\)</span> = 990</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>&nbsp;</th>
+<th>PP</th>
+<th>PN</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>P</strong></td>
+<td>9</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td><strong>N</strong></td>
+<td>9.9</td>
+<td>980.1</td>
+</tr>
+</tbody>
+</table>
+<p>PPV = 9 / (9 + 9.9) = 0.476</p>
+<p>From the positive tests only 47.6% have COVID-19!</p>
+</div>
+</div></div>
+</div>
+</section></section>
+<section>
+<section id="random-variables" class="title-slide slide level1 center" data-background-color="aquamarine">
+<h1>Random variables</h1>
+
+</section>
+<section id="how-to-think-about-random-variables" class="slide level2" data-background-color="aquamarine">
+<h2>How to think about random variables</h2>
+<p>In <span style="color:blue;"><strong>statistics</strong></span> (that means, in <strong>data</strong>):<br>
+A theoretical assumption about a <em>numerical variable</em> in a data frame.</p>
+<div class="fragment">
+<p>In <span style="color:blue;"><strong>probability</strong></span> (that means, in <strong>theory</strong>):<br>
+A mapping of events (subsets of a sample space of atomic events) to <em>numerical values</em>.</p>
+</div>
+<div class="fragment">
+<p><span style="color:blue;"><strong>Why?</strong></span><br>
+For random variables we can:</p>
+<ul>
+<li>Conceptualize meaningful values to random events like payoffs, costs, or grades</li>
+<li>Compute probabilities of these numerical values</li>
+<li>Compute the <em>expected value</em> of a numerical variable</li>
+<li>Theorize about their distribution and their distribution and density functions (e.g.&nbsp;binomial, normal, lognormal, etc.)</li>
+</ul>
+</div>
+</section>
+<section id="random-variable-mathematically" class="slide level2" data-background-color="aquamarine">
+<h2>Random variable mathematically</h2>
+<p>A <span style="color:blue;"><strong>random variable</strong></span> is</p>
+<ul>
+<li>a function <span class="math inline">\(X: S \to \mathbb{R}\)</span> from a sample space <span class="math inline">\(S\)</span> to the real numbers <span class="math inline">\(\mathbb{R}\)</span>,</li>
+<li>which assigns a value to each atomic event in the sample space.</li>
+</ul>
+<p>Together with a probability function <span class="math inline">\(\text{Pr}: \mathcal{F}(S)\to [0,1]\)</span> probabilities can be assigned to values of the random variable (see the <em>probability mass function</em> in explained later).</p>
+
+<aside><div>
+<p><strong>Fun fact:</strong> The <em>random variable</em> is neither <em>random</em> nor a <em>variable</em> but a function.</p>
+</div></aside></section>
+<section id="examples-of-random-variables" class="slide level2" data-background-color="aquamarine">
+<h2>Examples of random variables</h2>
+<p>3 random processes spaces and an example of a random variable <span class="math inline">\(X\)</span>:</p>
+<p><strong>Two coin tosses:</strong><br>
+Sample space: <span class="math inline">\(\{HH, HT, TH, TT\}\)</span><br>
+We define <span class="math inline">\(X\)</span> as the <strong>number of HEADS</strong>.<br>
+Values of <span class="math inline">\(X\)</span>: <span class="math inline">\(HH \to 2\)</span>, <span class="math inline">\(HT \to 1\)</span>, <span class="math inline">\(TH \to 1\)</span>, and <span class="math inline">\(TT \to 0\)</span>.</p>
+<div class="fragment">
+<p><strong>62 randomly selected organ donations:</strong><br>
+Sample space: All possibilities to select 62 organ donations<br>
+We define <span class="math inline">\(X\)</span> to be <strong>the number of complications</strong> (compare Hypothesis Testing material).<br>
+Values of <span class="math inline">\(X\)</span>: 0, 1, 2,…, 61, 62</p>
+</div>
+<div class="fragment">
+<p><strong>Select a random palmer penguin:</strong><br>
+We define <span class="math inline">\(X\)</span> as its flipper length.<br>
+Sample space: All penguins in dataset<br>
+Values of <span class="math inline">\(X\)</span>: <code>flipper_length_mm</code></p>
+</div>
+<div class="fragment">
+<p><strong>Summary:</strong> A random variable is a way to look at a numerical aspect of a sample space. It often <em>simplfies</em> because more atomic events may be mapped to the same number.</p>
+</div>
+</section>
+<section id="discrete-vs.-continuous" class="slide level2 scrollable" data-background-color="aquamarine">
+<h2>Discrete vs.&nbsp;continuous</h2>
+<p>A random variable <span class="math inline">\(X\)</span> can be either</p>
+<p><span style="color:blue;"><strong>Discrete</strong></span>: <span class="math inline">\(X\)</span> can take only a finite number of possible numeric values. Or:</p>
+<p><span style="color:blue;"><strong>Continuous</strong></span>: <span class="math inline">\(X\)</span> can take values from an infinite set of real numbers (for example an interval or all positive real numbers)</p>
+<div class="fragment">
+<p><strong>Are these random variables discrete or continuous?</strong></p>
+<ol type="1">
+<li>Number of HEADs of two coin tosses: <span class="fragment"><strong>Discrete</strong></span></li>
+<li>Number of complications in 62 organ donations: <span class="fragment"><strong>Discrete</strong></span></li>
+<li>Flipper length of a random row in palmer penguins data frame: <span class="fragment"><strong>Discrete</strong></span></li>
+<li>Flipper length of a random penguin in the world: <span class="fragment"><strong>Continuous</strong></span></li>
+</ol>
+</div>
+<div class="fragment">
+<p><span style="color:blue;"><strong>For working with data:</strong></span> Every data frame is finite, so every random variable built on a dataset is technically discrete. However, some can be considered continuous because of their <em>continuous nature</em>. (In variables of continuous nature, many or all values are unique.)</p>
+</div>
+</section>
+<section id="probability-mass-function-pmf" class="slide level2" data-background-color="aquamarine">
+<h2>Probability mass function (pmf)</h2>
+<p>For</p>
+<ul>
+<li>a <em>discrete random variable</em> <span class="math inline">\(X\)</span> and</li>
+<li>a <em>probability function</em> <span class="math inline">\(\text{Pr}\)</span></li>
+</ul>
+<p>the <span style="color:blue;"><strong>probability mass function</strong></span> <span class="math inline">\(f_X: \mathbb{R} \to [0,1]\)</span> is defined as</p>
+<p><span class="math display">\[f_X(x) = \text{Pr}(X=x),\]</span></p>
+<p>where <span class="math inline">\(\text{Pr}(X=x)\)</span> is an abbreviation for <span class="math inline">\(\text{Pr}(\{a\in S\text{ for which } X(a) = x\})\)</span>.</p>
+</section>
+<section id="example-roll-two-dice" class="slide level2" data-background-color="aquamarine">
+<h2>Example: Roll two dice 🎲 🎲</h2>
+<p><strong>Random variable:</strong> The sum of both dice.</p>
+<div class="fragment">
+<p><strong>Events:</strong> All 36 combinations of rolls 1+1, 1+2, 1+3, 1+4, 1+5, 1+6, 2+1, 2+2, 2+3, 2+4, 2+5, 2+6, 3+1, 3+2, 3+3, 3+4, 3+5, 3+6, 4+1, 4+2, 4+3, 4+4, 4+5, 4+6, 5+1, 5+2, 5+3, 5+4, 5+5, 5+6, 6+1, 6+2, 6+3, 6+4, 6+5, 6+6</p>
+</div>
+<div class="fragment">
+<p><strong>Possible values of the random variable: </strong> 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 (These are numbers.)</p>
+</div>
+<div class="fragment">
+<p><strong>Probability mass function:</strong> (Assuming each number has probability of <span class="math inline">\(\frac{1}{6}\)</span> for each die.)</p>
+<div class="columns">
+<div class="column" style="width:40%;">
+<p><span class="math inline">\(\text{Pr}(2) = \text{Pr}(12) = \frac{1}{36}\)</span><br>
+<span class="math inline">\(\text{Pr}(3) = \text{Pr}(11) = \frac{2}{36}\)</span><br>
+<span class="math inline">\(\text{Pr}(4) = \text{Pr}(10) = \frac{3}{36}\)</span><br>
+<span class="math inline">\(\text{Pr}(5) = \text{Pr}(9) = \frac{4}{36}\)</span><br>
+<span class="math inline">\(\text{Pr}(6) = \text{Pr}(8) = \frac{5}{36}\)</span><br>
+<span class="math inline">\(\text{Pr}(7) = \frac{6}{36}\)</span></p>
+</div><div class="column" style="width:60%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a></a><span class="fu">tibble</span>(</span>
+<span id="cb46-2"><a></a>      <span class="at">Value =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">15</span>,</span>
+<span id="cb46-3"><a></a>      <span class="at">pmf =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">6</span>, <span class="dv">5</span>, <span class="dv">4</span>, <span class="dv">3</span>, <span class="dv">2</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>) <span class="sc">/</span> <span class="dv">36</span></span>
+<span id="cb46-4"><a></a>) <span class="sc">|&gt;</span></span>
+<span id="cb46-5"><a></a>      <span class="fu">ggplot</span>(<span class="fu">aes</span>(Value, pmf)) <span class="sc">+</span></span>
+<span id="cb46-6"><a></a>      <span class="fu">geom_line</span>() <span class="sc">+</span></span>
+<span id="cb46-7"><a></a>      <span class="fu">geom_point</span>() <span class="sc">+</span></span>
+<span id="cb46-8"><a></a>      <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">20</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="W13_files/figure-revealjs/unnamed-chunk-13-1.png" width="960"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+</div>
+</section>
+<section id="expected-value" class="slide level2" data-background-color="aquamarine">
+<h2>Expected value</h2>
+<ul>
+<li>For a discrete random variable <span class="math inline">\(X\)</span>, there is only a finite set of number <span class="math inline">\(X\)</span> can take: <span class="math inline">\(\{x_1,\dots,x_k\}\)</span>.<br>
+</li>
+<li>So, the probability mass function has maximally <span class="math inline">\(k\)</span> positive probabilities: <span class="math inline">\(p_1,\dots,p_k\)</span></li>
+<li>Recall <span class="math inline">\(p_i = f_X(x_i) = \text{Pr}(X=x_i) = \text{Pr}(\{a \in S \text{ for which } X(a) = x_i \})\)</span>.</li>
+</ul>
+<p>The <span style="color:blue;"><strong>expected value</strong></span> of <span class="math inline">\(X\)</span> is defined as <span class="math inline">\(E(X) = \sum_{i=1}^k p_i x_i = p_1x_1 + \dots + p_kx_k.\)</span></p>
+<p><em>Think of <span class="math inline">\(E(X)\)</span> as the probability weighted arithmetic mean of all possible values of <span class="math inline">\(X\)</span>.</em></p>
+<div class="fragment">
+<p><strong>Examples:</strong> <span class="math inline">\(X\)</span> one roll of a die 🎲.<br>
+<span class="fragment"><span class="math inline">\(E(X) = 1\cdot\frac{1}{6} + 2\cdot\frac{1}{6} + 3\cdot\frac{1}{6} + 4\cdot\frac{1}{6} + 5\cdot\frac{1}{6} + 6\cdot\frac{1}{6} = \frac{21}{6} = 3.5\)</span></span></p>
+<p><span class="math inline">\(X\)</span> sum of two die rolls 🎲🎲.<br>
+<span class="fragment"><span class="math inline">\(E(X) = 2\cdot\frac{1}{36} + 3\cdot\frac{2}{36} + 4\cdot\frac{3}{36} + 5\cdot\frac{4}{36} + \dots + 10\cdot\frac{3}{36} + 11\cdot\frac{2}{36} + 12\cdot\frac{1}{36} = 7\)</span></span></p>
+<p><span class="math inline">\(X\)</span> flipper length in <code>penguins</code> from Palmer penguins: <span class="fragment"><span class="math inline">\(E(X) = 200.966967\)</span><br>
+<code>mean(penguins$flipper_length_mm, na.rm = TRUE)</code></span></p>
+</div>
+</section>
+<section id="distributions-of-random-variables" class="slide level2" data-background-color="aquamarine">
+<h2>Distributions of Random Variables</h2>
+<ul>
+<li>The <strong>distribution</strong> of a random variable <span class="math inline">\(X\)</span> is a <em>table</em>, <em>graph</em>, or <em>formula</em> that gives the probabilities of all its possible values.</li>
+</ul>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: right;">Type of Random Variable</th>
+<th style="text-align: center;">Table</th>
+<th style="text-align: center;">Graph</th>
+<th style="text-align: center;">Formula</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">Discrete</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">Continuous</td>
+<td style="text-align: center;">✗</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><p>The <strong>probability mass function</strong> <span class="math inline">\(f_X\)</span> defines the distribution of a random variable <span class="math inline">\(X\)</span> that is discrete.</p></li>
+<li><p>The <strong>probability density function</strong> <span class="math inline">\(f_X\)</span> defines the distribution of a random variable <span class="math inline">\(X\)</span> that is continuous. (Details later)</p></li>
+<li><p>For a column in a data frame the distribution is typically visualized by</p>
+<ul>
+<li>a bar plot of counts or frequencies for discrete variables</li>
+<li>a histogram for continuous variables (note, depending on the binwidth this gives a more or less detailed impression of the distribution)</li>
+</ul></li>
+</ul>
+</section>
+<section id="examples-of-data-distributions" class="slide level2" data-background-color="aquamarine">
+<h2>Examples of data distributions</h2>
+<div class="columns">
+<div class="column" style="width:33%;">
+<p><strong>Discrete</strong></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a></a>penguins <span class="sc">|&gt;</span></span>
+<span id="cb47-2"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(island)) <span class="sc">+</span></span>
+<span id="cb47-3"><a></a>  <span class="fu">geom_bar</span>() <span class="sc">+</span></span>
+<span id="cb47-4"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">30</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="W13_files/figure-revealjs/unnamed-chunk-14-1.png" width="960"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Technically <code>island</code> is cannot be interpreted as a random variable because its values are not numbers, but we also speak about the <em>distribution</em> of the variables.</p>
+</div><div class="column" style="width:33%;">
+<div class="fragment">
+<p><strong>Continuous</strong> in nature<br>
+(technically still discrete)</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a></a>penguins <span class="sc">|&gt;</span></span>
+<span id="cb48-2"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(flipper_length_mm)) <span class="sc">+</span></span>
+<span id="cb48-3"><a></a>  <span class="fu">geom_histogram</span>() <span class="sc">+</span></span>
+<span id="cb48-4"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">30</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="W13_files/figure-revealjs/unnamed-chunk-15-1.png" width="960"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Larger bin width</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a></a>penguins <span class="sc">|&gt;</span></span>
+<span id="cb49-2"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(flipper_length_mm)) <span class="sc">+</span></span>
+<span id="cb49-3"><a></a>  <span class="fu">geom_histogram</span>(<span class="at">binwidth =</span> <span class="dv">10</span>) <span class="sc">+</span></span>
+<span id="cb49-4"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">30</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="W13_files/figure-revealjs/unnamed-chunk-16-1.png" width="960"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:33%;">
+<div class="fragment">
+<p>Smallest bin width</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb50"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a></a>penguins <span class="sc">|&gt;</span></span>
+<span id="cb50-2"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(flipper_length_mm)) <span class="sc">+</span></span>
+<span id="cb50-3"><a></a>  <span class="fu">geom_histogram</span>(<span class="at">binwidth =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb50-4"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">20</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="W13_files/figure-revealjs/unnamed-chunk-17-1.png" width="960"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Density</strong> plot</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a></a>penguins <span class="sc">|&gt;</span></span>
+<span id="cb51-2"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(flipper_length_mm)) <span class="sc">+</span></span>
+<span id="cb51-3"><a></a>  <span class="fu">geom_density</span>() <span class="sc">+</span></span>
+<span id="cb51-4"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">30</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="W13_files/figure-revealjs/unnamed-chunk-18-1.png" width="960"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="binomial-distribution" class="slide level2" data-background-color="aquamarine">
+<h2>Binomial distribution</h2>
+<p>The <em>number of HEADS in several coin tosses</em> and the <em>number of complications in randomly selected organ donations</em> are examples of random variable which have a <em>binomial distribution</em>.</p>
+<div class="fragment">
+<p><strong>Definition:</strong><br>
+The <span style="color:blue;"><strong>binomial distribution</strong></span> with <em>parameters</em> <span class="math inline">\(n\)</span> and <span class="math inline">\(p\)</span> is<br>
+the <em>number of successes</em> in a sequence of <span class="math inline">\(n\)</span> independent <em>Bernoulli trials</em><br>
+which each delivers a <em>success</em> with probability <span class="math inline">\(p\)</span> and a <em>failure</em> with probability <span class="math inline">\((1-p)\)</span>.</p>
+<p>Probability mass function:</p>
+<p><span class="math display">\[f(k,n,p) = \Pr(k;n,p) = \Pr(X = k) = \binom{n}{k}p^k(1-p)^{n-k}\]</span></p>
+<p>where <span class="math inline">\(k\)</span> is the number of successes, <span class="math inline">\(n\)</span> is the number of Bernoulli trials, and <span class="math inline">\(p\)</span> the success probability.</p>
+</div>
+</section>
+<section id="organ-donation-example" class="slide level2">
+<h2>Organ donation example</h2>
+<p>Probability to have <em>exactly</em> 3 complications in 62 randomly selected organ donations with complication probability <span class="math inline">\(p=0.1\)</span> is</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb52"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb52-1"><a></a><span class="co"># x represents k, and size represents n</span></span>
+<span id="cb52-2"><a></a><span class="fu">dbinom</span>(<span class="at">x =</span> <span class="dv">3</span>, <span class="at">size =</span> <span class="dv">62</span>, <span class="at">prob =</span> <span class="fl">0.1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.07551437</code></pre>
+</div>
+</div>
+<p>The probability to have 3 complications <em>or less</em> can be computed as</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb54"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a></a><span class="fu">dbinom</span>(<span class="dv">3</span>, <span class="dv">62</span>, <span class="fl">0.1</span>) <span class="sc">+</span></span>
+<span id="cb54-2"><a></a>  <span class="fu">dbinom</span>(<span class="dv">2</span>, <span class="dv">62</span>, <span class="fl">0.1</span>) <span class="sc">+</span></span>
+<span id="cb54-3"><a></a>  <span class="fu">dbinom</span>(<span class="dv">1</span>, <span class="dv">62</span>, <span class="fl">0.1</span>) <span class="sc">+</span></span>
+<span id="cb54-4"><a></a>  <span class="fu">dbinom</span>(<span class="dv">0</span>, <span class="dv">62</span>, <span class="fl">0.1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.1209787</code></pre>
+</div>
+</div>
+<p><span style="color:blue;">This is the theoretical computation of the p-value we computed with simulation for the hypothesis testing example.</span></p>
+</section>
+<section id="expected-value-binomial-distribution" class="slide level2">
+<h2>Expected value binomial distribution</h2>
+<p>For <span class="math inline">\(X \sim \text{Binom}(n,p)\)</span> (read “<span class="math inline">\(X\)</span> has a binomial distribution with samplesize <span class="math inline">\(n\)</span> and success probability <span class="math inline">\(p\)</span>”)</p>
+<p>The expected value of <span class="math inline">\(X\)</span> is by definition</p>
+<p><span class="math display">\[E(X) = \underbrace{\sum_{k = 0}^n k}_{\text{sum over number of successes}} \cdot \underbrace{\binom{n}{k}p^k(1-p)^{n-k}}_{\text{probability of successes}}\]</span></p>
+<p>Computation shows that <span class="math inline">\(E(X) = p\cdot n\)</span>.</p>
+<p><strong>Example:</strong> For <span class="math inline">\(n = 62\)</span> organ donations with complication probability <span class="math inline">\(p=0.1\)</span>, the expected number of complications is <span class="math inline">\(E(X) = 6.2\)</span>.</p>
+</section>
+<section id="distribution-functions-are-vectorized" class="slide level2">
+<h2>Distribution functions are vectorized!</h2>
+<p>Compute the p-value:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb56"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb56-1"><a></a><span class="fu">dbinom</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">3</span>, <span class="dv">62</span>, <span class="fl">0.1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.001455578 0.010027317 0.033981465 0.075514366</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb58"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb58-1"><a></a><span class="fu">dbinom</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">3</span>, <span class="dv">62</span>, <span class="fl">0.1</span>) <span class="sc">|&gt;</span> <span class="fu">sum</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.1209787</code></pre>
+</div>
+</div>
+<p>Plotting the probability mass function</p>
+<div class="cell columns column-output-location">
+<div class="column">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb60"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb60-1"><a></a><span class="fu">tibble</span>(<span class="at">k =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">62</span>) <span class="sc">|&gt;</span></span>
+<span id="cb60-2"><a></a>  <span class="fu">mutate</span>(<span class="at">probability =</span> <span class="fu">dbinom</span>(k, <span class="at">size =</span> <span class="dv">62</span>, <span class="at">prob =</span> <span class="fl">0.1</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb60-3"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(k, probability)) <span class="sc">+</span></span>
+<span id="cb60-4"><a></a>  <span class="fu">geom_col</span>() <span class="sc">+</span></span>
+<span id="cb60-5"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>) <span class="sc">+</span></span>
+<span id="cb60-6"><a></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">62</span>, <span class="dv">5</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div><div class="column">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="W13_files/figure-revealjs/unnamed-chunk-22-1.png" width="960"></p>
+</figure>
+</div>
+</div>
+</div></div>
+<p>See that the highest probability is achieved for <span class="math inline">\(k=6\)</span> which is close to the expected value of successes <span class="math inline">\(E(X) = 6.2\)</span> for <span class="math inline">\(X \sim \text{Binom}(62,0.1)\)</span>.</p>
+</section></section>
+<section>
+<section id="distribution-functions" class="title-slide slide level1 center">
+<h1>Distribution Functions</h1>
+
+</section>
+<section id="general-systematic-of-functions-for-distributions-in-r" class="slide level2">
+<h2>General systematic of functions for distributions in R</h2>
+<p>In R we usually have 4 function for each distribution: The <code>d</code>, <code>p</code>, <code>q</code>, and <code>r</code> version. For the binomial distribution:</p>
+<ul>
+<li><p><code>dbinom</code> the density function (more on the name later)</p></li>
+<li><p><code>pbinom</code> distribution function</p></li>
+<li><p><code>qbinom</code> the quantile function, and</p></li>
+<li><p><code>rbinom</code> random number generator.</p></li>
+</ul>
+</section>
+<section id="probability-mass-function-d" class="slide level2">
+<h2>Probability mass function <code>d</code>…</h2>
+<ul>
+<li>The <strong>mass function</strong> (<code>d</code> stands for <em>density function</em>) <code>dbinom</code></li>
+</ul>
+<div class="cell columns column-output-location">
+<div class="column">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb61"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb61-1"><a></a>k <span class="ot">&lt;-</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">10</span></span>
+<span id="cb61-2"><a></a><span class="fu">tibble</span>(k, <span class="at">probability =</span> <span class="fu">dbinom</span>(k, <span class="at">size =</span> <span class="dv">10</span>, <span class="at">prob =</span> <span class="fl">0.5</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb61-3"><a></a>       <span class="fu">ggplot</span>(<span class="fu">aes</span>(k, probability)) <span class="sc">+</span></span>
+<span id="cb61-4"><a></a>       <span class="fu">geom_col</span>() <span class="sc">+</span></span>
+<span id="cb61-5"><a></a>       <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div><div class="column">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="W13_files/figure-revealjs/unnamed-chunk-23-1.png" width="960"></p>
+</figure>
+</div>
+</div>
+</div></div>
+<p><span style="color:blue;">Gives the probability for the number <span class="math inline">\(x\)</span>: <span class="math inline">\(\text{Pr}(X = x)\)</span> or <span class="math inline">\(f_X(x)\)</span>.</span></p>
+</section>
+<section id="distribution-function-p" class="slide level2">
+<h2>Distribution function <code>p</code>…</h2>
+<ul>
+<li>The <strong>distribution function</strong>, or cumulative probability function <code>pbinom</code></li>
+</ul>
+<div class="cell columns column-output-location">
+<div class="column">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb62"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb62-1"><a></a>k <span class="ot">&lt;-</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">10</span></span>
+<span id="cb62-2"><a></a><span class="fu">tibble</span>(k, <span class="at">probability =</span> <span class="fu">pbinom</span>(k, <span class="at">size =</span> <span class="dv">10</span>, <span class="at">prob =</span> <span class="fl">0.5</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb62-3"><a></a>       <span class="fu">ggplot</span>(<span class="fu">aes</span>(k, probability)) <span class="sc">+</span></span>
+<span id="cb62-4"><a></a>       <span class="fu">geom_col</span>() <span class="sc">+</span></span>
+<span id="cb62-5"><a></a>       <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div><div class="column">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="W13_files/figure-revealjs/unnamed-chunk-24-1.png" width="960"></p>
+</figure>
+</div>
+</div>
+</div></div>
+<p><span style="color:blue;">Gives the probability that the random variable is less or equal to <span class="math inline">\(x\)</span>:<br>
+<span class="math inline">\(\text{Pr}(X \leq x)\)</span>.</span></p>
+</section>
+<section id="quantile-function-q" class="slide level2">
+<h2>Quantile function <code>q</code>…</h2>
+<ul>
+<li>The <strong>quantile function</strong>, <code>qbinom</code> with argument <span class="math inline">\(p\)</span> representing the fraction of lowest values of <span class="math inline">\(X\)</span> among all values for which we want the <span class="math inline">\(k\)</span> value for.</li>
+</ul>
+<div class="cell columns column-output-location">
+<div class="column">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb63"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb63-1"><a></a>probs <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="at">by =</span> <span class="fl">0.01</span>)</span>
+<span id="cb63-2"><a></a><span class="fu">tibble</span>(<span class="at">p =</span> probs) <span class="sc">|&gt;</span></span>
+<span id="cb63-3"><a></a>  <span class="fu">mutate</span>(<span class="at">k =</span> <span class="fu">qbinom</span>(p, <span class="at">size =</span> <span class="dv">10</span>, <span class="at">prob =</span> <span class="fl">0.5</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb63-4"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(p, k)) <span class="sc">+</span></span>
+<span id="cb63-5"><a></a>  <span class="fu">geom_line</span>() <span class="sc">+</span></span>
+<span id="cb63-6"><a></a>  <span class="fu">scale_y_continuous</span>(<span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">10</span>, <span class="dv">2</span>)) <span class="sc">+</span></span>
+<span id="cb63-7"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div><div class="column">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="W13_files/figure-revealjs/unnamed-chunk-25-1.png" width="960"></p>
+</figure>
+</div>
+</div>
+</div></div>
+<p><span style="color:blue;">A point <span class="math inline">\((p,k)\)</span> means: When we want a <span class="math inline">\(p\)</span>-fraction of the probability mass, we need all events with values lower or equal to <span class="math inline">\(k\)</span>.</span></p>
+</section>
+<section id="calculus-relations-derviatives" class="slide level2">
+<h2>Calculus relations: Derviatives</h2>
+<ul>
+<li><p>Quantile, distribution and mass function all carry the <em>full information</em> about the distribution of a random variable <span class="math inline">\(X\)</span>.</p></li>
+<li><p>The <em>mass function</em> is the <strong>derivative</strong> of the <em>distribution function</em>.<br>
+(The <em>distribution function</em> is the anti-derivative of the <em>mass function</em>.)</p></li>
+</ul>
+<div class="cell columns column-output-location">
+<div class="column">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb64"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb64-1"><a></a><span class="fu">pbinom</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">5</span>, <span class="at">size =</span> <span class="dv">5</span>, <span class="at">prob =</span> <span class="fl">0.5</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div><div class="column">
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.03125 0.18750 0.50000 0.81250 0.96875 1.00000</code></pre>
+</div>
+</div></div>
+<div class="cell columns column-output-location">
+<div class="column">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb66"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb66-1"><a></a><span class="co"># Next comes its derivative (add 0 before)</span></span>
+<span id="cb66-2"><a></a><span class="fu">diff</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="fu">pbinom</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">5</span>, <span class="at">size =</span> <span class="dv">5</span>, <span class="at">prob =</span> <span class="fl">0.5</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div><div class="column">
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.03125 0.15625 0.31250 0.31250 0.15625 0.03125</code></pre>
+</div>
+</div></div>
+<div class="fragment">
+<div class="cell columns column-output-location">
+<div class="column">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb68"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb68-1"><a></a><span class="fu">dbinom</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">5</span>, <span class="at">size =</span> <span class="dv">5</span>, <span class="at">prob =</span> <span class="fl">0.5</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div><div class="column">
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.03125 0.15625 0.31250 0.31250 0.15625 0.03125</code></pre>
+</div>
+</div></div>
+<div class="cell columns column-output-location">
+<div class="column">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb70"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb70-1"><a></a><span class="co"># Next comes its antiderivative</span></span>
+<span id="cb70-2"><a></a><span class="fu">cumsum</span>(<span class="fu">dbinom</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">5</span>, <span class="at">size =</span> <span class="dv">5</span>, <span class="at">prob =</span> <span class="fl">0.5</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div><div class="column">
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.03125 0.18750 0.50000 0.81250 0.96875 1.00000</code></pre>
+</div>
+</div></div>
+</div>
+</section>
+<section id="calculus-relations-inverse-functions" class="slide level2">
+<h2>Calculus relations: Inverse functions</h2>
+<ul>
+<li>The quantile function is the inverse of the distribution function.</li>
+<li>We plot the inverse function by interchanging the <code>x</code> and <code>y</code> aesthetic.</li>
+</ul>
+<div class="cell columns column-output-location">
+<div class="column">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb72"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb72-1"><a></a>probs <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="at">by =</span> <span class="fl">0.01</span>)</span>
+<span id="cb72-2"><a></a>k <span class="ot">&lt;-</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">10</span></span>
+<span id="cb72-3"><a></a>q <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">p =</span> probs) <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">k =</span> <span class="fu">qbinom</span>(p, <span class="at">size =</span> <span class="dv">10</span>, <span class="at">prob =</span> <span class="fl">0.5</span>))</span>
+<span id="cb72-4"><a></a>p <span class="ot">&lt;-</span> <span class="fu">tibble</span>(k) <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">p =</span> <span class="fu">pbinom</span>(k, <span class="at">size =</span> <span class="dv">10</span>, <span class="at">prob =</span> <span class="fl">0.5</span>))</span>
+<span id="cb72-5"><a></a>q_plot <span class="ot">&lt;-</span> q <span class="sc">|&gt;</span></span>
+<span id="cb72-6"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(p, k)) <span class="sc">+</span></span>
+<span id="cb72-7"><a></a>  <span class="fu">geom_line</span>() <span class="sc">+</span></span>
+<span id="cb72-8"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>) <span class="sc">+</span></span>
+<span id="cb72-9"><a></a>  <span class="fu">scale_y_continuous</span>(<span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">10</span>, <span class="dv">2</span>)) <span class="sc">+</span></span>
+<span id="cb72-10"><a></a>  <span class="fu">ggtitle</span>(<span class="st">"qbinom"</span>)</span>
+<span id="cb72-11"><a></a>qinv_plot <span class="ot">&lt;-</span> q <span class="sc">|&gt;</span></span>
+<span id="cb72-12"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(k, p)) <span class="sc">+</span></span>
+<span id="cb72-13"><a></a>  <span class="fu">geom_line</span>() <span class="sc">+</span></span>
+<span id="cb72-14"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>) <span class="sc">+</span></span>
+<span id="cb72-15"><a></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">10</span>, <span class="dv">2</span>)) <span class="sc">+</span></span>
+<span id="cb72-16"><a></a>  <span class="fu">ggtitle</span>(<span class="st">"qbinom inverse"</span>)</span>
+<span id="cb72-17"><a></a>p_plot <span class="ot">&lt;-</span> p <span class="sc">|&gt;</span></span>
+<span id="cb72-18"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(k, p)) <span class="sc">+</span></span>
+<span id="cb72-19"><a></a>  <span class="fu">geom_col</span>() <span class="sc">+</span></span>
+<span id="cb72-20"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>) <span class="sc">+</span></span>
+<span id="cb72-21"><a></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">10</span>, <span class="dv">2</span>)) <span class="sc">+</span></span>
+<span id="cb72-22"><a></a>  <span class="fu">ggtitle</span>(<span class="st">"pbinom"</span>)</span>
+<span id="cb72-23"><a></a>pinv_plot <span class="ot">&lt;-</span> p <span class="sc">|&gt;</span></span>
+<span id="cb72-24"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(p, k)) <span class="sc">+</span></span>
+<span id="cb72-25"><a></a>  <span class="fu">geom_col</span>(<span class="at">orientation =</span> <span class="st">"y"</span>) <span class="sc">+</span></span>
+<span id="cb72-26"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>) <span class="sc">+</span></span>
+<span id="cb72-27"><a></a>  <span class="fu">scale_y_continuous</span>(<span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">10</span>, <span class="dv">2</span>)) <span class="sc">+</span></span>
+<span id="cb72-28"><a></a>  <span class="fu">ggtitle</span>(<span class="st">"pbinom inverse"</span>)</span>
+<span id="cb72-29"><a></a><span class="fu">library</span>(patchwork)</span>
+<span id="cb72-30"><a></a>(q_plot <span class="sc">|</span> p_plot) <span class="sc">/</span> (pinv_plot <span class="sc">|</span> qinv_plot)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div><div class="column">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="W13_files/figure-revealjs/unnamed-chunk-30-1.png" width="960"></p>
+</figure>
+</div>
+</div>
+</div></div>
+</section>
+<section id="random-number-generator-r" class="slide level2">
+<h2>Random number generator <code>r</code>…</h2>
+<ul>
+<li>Random binomial numbers are drawn with <code>rbinom</code></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb73"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb73-1"><a></a><span class="co"># 10 random binomial numbers for 62 trials with success probability 0.1</span></span>
+<span id="cb73-2"><a></a><span class="fu">rbinom</span>(<span class="dv">10</span>, <span class="at">size =</span> <span class="dv">62</span>, <span class="at">prob =</span> <span class="fl">0.1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> [1]  5  7  6  6  8  9  4  9 11  5</code></pre>
+</div>
+</div>
+<ul>
+<li>We can reproduce the null distribution from hypothesis testing with 62 organ donations and 10% complication probability this way.
+<ul>
+<li>Produce 100,000 random consultants</li>
+<li>Compute the fraction of which have 3 or less complications (= p-value)</li>
+</ul></li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb75"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb75-1"><a></a><span class="fu">set.seed</span>(<span class="dv">2022</span>)</span>
+<span id="cb75-2"><a></a>s <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(<span class="dv">100000</span>, <span class="at">size =</span> <span class="dv">62</span>, <span class="at">prob =</span> <span class="fl">0.1</span>)</span>
+<span id="cb75-3"><a></a><span class="fu">sum</span>(s <span class="sc">&lt;=</span> <span class="dv">3</span>) <span class="sc">/</span> <span class="dv">100000</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.12038</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb77"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb77-1"><a></a><span class="co"># Two other samples</span></span>
+<span id="cb77-2"><a></a><span class="fu">sum</span>(<span class="fu">rbinom</span>(<span class="dv">100000</span>, <span class="at">size =</span> <span class="dv">62</span>, <span class="at">prob =</span> <span class="fl">0.1</span>) <span class="sc">&lt;=</span> <span class="dv">3</span>) <span class="sc">/</span> <span class="dv">100000</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.11918</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb79"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb79-1"><a></a><span class="fu">sum</span>(<span class="fu">rbinom</span>(<span class="dv">100000</span>, <span class="at">size =</span> <span class="dv">62</span>, <span class="at">prob =</span> <span class="fl">0.1</span>) <span class="sc">&lt;=</span> <span class="dv">3</span>) <span class="sc">/</span> <span class="dv">100000</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.12034</code></pre>
+</div>
+</div>
+</section>
+<section id="empirical-distributions" class="slide level2">
+<h2>Empirical distributions</h2>
+<ul>
+<li><span class="math inline">\(X\)</span>: select a random person from Europe (in 2018, willing to answer survey) and ask its attitude towards the European union from 0 to 10</li>
+</ul>
+<div class="columns">
+<div class="column" style="width:40%;">
+<ul>
+<li>What is the distribution of the answer?</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb81"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb81-1"><a></a>eu <span class="ot">&lt;-</span> ess <span class="sc">|&gt;</span></span>
+<span id="cb81-2"><a></a>  <span class="fu">select</span>(euftf) <span class="sc">|&gt;</span></span>
+<span id="cb81-3"><a></a>  <span class="fu">drop_na</span>() <span class="sc">|&gt;</span></span>
+<span id="cb81-4"><a></a>  <span class="fu">count</span>(euftf) <span class="sc">|&gt;</span></span>
+<span id="cb81-5"><a></a>  <span class="fu">mutate</span>(<span class="at">prob =</span> n <span class="sc">/</span> <span class="fu">sum</span>(n))</span>
+<span id="cb81-6"><a></a>eu</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 11 × 3
+   euftf     n   prob
+   &lt;dbl&gt; &lt;int&gt;  &lt;dbl&gt;
+ 1     0  3361 0.0736
+ 2     1  1787 0.0391
+ 3     2  2830 0.0620
+ 4     3  3586 0.0786
+ 5     4  3739 0.0819
+ 6     5 10286 0.225 
+ 7     6  4589 0.101 
+ 8     7  5165 0.113 
+ 9     8  4692 0.103 
+10     9  1786 0.0391
+11    10  3826 0.0838</code></pre>
+</div>
+</div>
+</div><div class="column" style="width:60%;">
+<p>Mass function and distribution function</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb83"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb83-1"><a></a>eu_mass <span class="ot">&lt;-</span> eu <span class="sc">|&gt;</span></span>
+<span id="cb83-2"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(euftf, prob)) <span class="sc">+</span></span>
+<span id="cb83-3"><a></a>  <span class="fu">geom_col</span>() <span class="sc">+</span></span>
+<span id="cb83-4"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>) <span class="sc">+</span></span>
+<span id="cb83-5"><a></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">10</span>, <span class="dv">2</span>))</span>
+<span id="cb83-6"><a></a>eu_distr <span class="ot">&lt;-</span> eu <span class="sc">|&gt;</span></span>
+<span id="cb83-7"><a></a>  <span class="fu">mutate</span>(<span class="at">cumprob =</span> <span class="fu">cumsum</span>(prob)) <span class="sc">|&gt;</span></span>
+<span id="cb83-8"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(euftf, cumprob)) <span class="sc">+</span></span>
+<span id="cb83-9"><a></a>  <span class="fu">geom_col</span>() <span class="sc">+</span></span>
+<span id="cb83-10"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>) <span class="sc">+</span></span>
+<span id="cb83-11"><a></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">10</span>, <span class="dv">2</span>))</span>
+<span id="cb83-12"><a></a>eu_mass <span class="sc">|</span> eu_distr</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="W13_files/figure-revealjs/unnamed-chunk-35-1.png" width="960"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="theoretical-examples" class="slide level2">
+<h2>Theoretical examples</h2>
+<div class="columns">
+<div class="column" style="width:48%;">
+<p><strong>Discrete random variable</strong></p>
+<p><em>Atomic event:</em> 20 (unfair) coin flips with HEADS probability 40%.<br>
+<em>Random Variable:</em> Number of HEADS.</p>
+<p><span style="color:blue;"><strong>Binomial</strong> distribution function</span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb84"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb84-1"><a></a><span class="fu">ggplot</span>() <span class="sc">+</span></span>
+<span id="cb84-2"><a></a>  <span class="fu">geom_function</span>(<span class="at">fun =</span> pbinom, <span class="at">args =</span> <span class="fu">list</span>(<span class="at">size =</span> <span class="dv">20</span>, <span class="at">prob =</span> <span class="fl">0.4</span>)) <span class="sc">+</span></span>
+<span id="cb84-3"><a></a>  <span class="fu">xlim</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">20</span>)) <span class="sc">+</span></span>
+<span id="cb84-4"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="W13_files/figure-revealjs/unnamed-chunk-37-1.png" width="960"></p>
+</figure>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:48%;">
+<p><strong>Continuous random variable</strong></p>
+<p><em>Atomic event:</em> Point on a ruler of 1 meter length. Each point is equally likely.<br>
+<em>Random Variable:</em> The marking on the ruler in meters (number from 0 to 1).</p>
+<p><span style="color:blue;"><em>Uniform</em> distribution function</span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb85"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb85-1"><a></a><span class="fu">ggplot</span>() <span class="sc">+</span></span>
+<span id="cb85-2"><a></a>  <span class="fu">geom_function</span>(<span class="at">fun =</span> punif) <span class="sc">+</span></span>
+<span id="cb85-3"><a></a>  <span class="fu">xlim</span>(<span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.5</span>, <span class="fl">1.5</span>)) <span class="sc">+</span></span>
+<span id="cb85-4"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="W13_files/figure-revealjs/unnamed-chunk-38-1.png" width="960"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<p>Interpret a point of these graphs: <span class="math inline">\(y\)</span>-value is the probability of the event <span class="math inline">\(X \leq x\)</span>.</p>
+</section>
+<section id="theoretical-examples-1" class="slide level2">
+<h2>Theoretical examples</h2>
+<p>Corresponding mass/density functions (derivative of distribution function):</p>
+<div class="columns">
+<div class="column" style="width:48%;">
+<p><strong>Discrete random variable</strong></p>
+<p><em>Atomic event:</em> 20 (unfair) coin flips with HEADS probability 40%.<br>
+<em>Random Variable:</em> Number of HEADS.</p>
+<p><span style="color:blue;"><strong>Binomial</strong> density function</span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb86"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb86-1"><a></a><span class="fu">ggplot</span>() <span class="sc">+</span></span>
+<span id="cb86-2"><a></a>  <span class="fu">geom_function</span>(<span class="at">fun =</span> dbinom, <span class="at">args =</span> <span class="fu">list</span>(<span class="at">size =</span> <span class="dv">20</span>, <span class="at">prob =</span> <span class="fl">0.4</span>)) <span class="sc">+</span></span>
+<span id="cb86-3"><a></a>  <span class="fu">xlim</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">20</span>)) <span class="sc">+</span></span>
+<span id="cb86-4"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="W13_files/figure-revealjs/unnamed-chunk-39-1.png" width="960"></p>
+</figure>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:48%;">
+<p><strong>Continuous random variable</strong></p>
+<p><em>Atomic event:</em> Point on a ruler of 1 meter length. Each point is equally likely.<br>
+<em>Random Variable:</em> The marking on the ruler in meters (number from 0 to 1).</p>
+<p><span style="color:blue;"><em>Uniform</em> density function</span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb87"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb87-1"><a></a><span class="fu">ggplot</span>() <span class="sc">+</span></span>
+<span id="cb87-2"><a></a>  <span class="fu">geom_function</span>(<span class="at">fun =</span> dunif) <span class="sc">+</span></span>
+<span id="cb87-3"><a></a>  <span class="fu">xlim</span>(<span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.5</span>, <span class="fl">1.5</span>)) <span class="sc">+</span></span>
+<span id="cb87-4"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="W13_files/figure-revealjs/unnamed-chunk-40-1.png" width="960"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<p>Note: A more formal treatment of density functions on later slides!</p>
+</section>
+<section id="distributions-based-on-empirical-data" class="slide level2">
+<h2>Distributions based on empirical data</h2>
+<p><span style="color:blue;">Empirical data is always finite, so why bother with theoretical continuous distributions?</span></p>
+<div class="fragment">
+<ul>
+<li>Each new data point would usually create a new discrete value.</li>
+<li>A discrete view is conceptually (theoretically) unfavorable.</li>
+<li>We assume that there is a continuous distribution underlying.</li>
+</ul>
+</div>
+</section>
+<section id="probability-mass-function-pmf-1" class="slide level2">
+<h2>Probability mass function (pmf)</h2>
+<p>For discrete random variables the <em>probability mass function</em> gives us the probabilities for each number. Mathematically it is</p>
+<p><span class="math inline">\(f_X(x) = \text{Pr}(X = x)\)</span> while <span class="math inline">\(F_X(x) = \text{Pr}(X \leq x)\)</span></p>
+<p>Assume the discrete values with positive probability are <span class="math inline">\(x_1 &lt; x_2 &lt; \dots &lt; x_n\)</span>.</p>
+<p>Then it is easy to see the <em>probability mass function</em> is the <strong>diff</strong>-function of the <em>distribution function</em>.</p>
+<p><span class="math inline">\(f_X(x_i) = F_X(x_i) - F_X(x_{i-1})\)</span></p>
+</section>
+<section id="uniform-distribution-theoretical-vs.-samples" class="slide level2">
+<h2>Uniform distribution theoretical vs.&nbsp;samples</h2>
+<p>The distribution function of a sample of 50 random numbers from a uniform distribution.</p>
+<div class="columns">
+<div class="column" style="width:48%;">
+<p>Empirical and theoretical distribution function</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb88"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb88-1"><a></a>unif <span class="ot">&lt;-</span> <span class="fu">runif</span>(<span class="dv">50</span>)</span>
+<span id="cb88-2"><a></a>unif_cdf <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">x =</span> unif) <span class="sc">%&gt;%</span></span>
+<span id="cb88-3"><a></a>  <span class="fu">arrange</span>(x) <span class="sc">%&gt;%</span> <span class="co"># We sort the data by size</span></span>
+<span id="cb88-4"><a></a>  <span class="fu">mutate</span>(<span class="at">cdf =</span> (<span class="dv">1</span><span class="sc">:</span><span class="fu">length</span>(unif)) <span class="sc">/</span> <span class="fu">length</span>(unif)) <span class="co"># cumulative probabilities</span></span>
+<span id="cb88-5"><a></a>unif_cdf <span class="sc">|&gt;</span></span>
+<span id="cb88-6"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(x, <span class="at">y =</span> cdf)) <span class="sc">+</span></span>
+<span id="cb88-7"><a></a>  <span class="fu">geom_step</span>() <span class="sc">+</span></span>
+<span id="cb88-8"><a></a>  <span class="fu">geom_function</span>(<span class="at">fun =</span> punif, <span class="at">color =</span> <span class="st">"red"</span>) <span class="sc">+</span></span>
+<span id="cb88-9"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="W13_files/figure-revealjs/unnamed-chunk-41-1.png" width="960"></p>
+</figure>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:48%;">
+<p>Empirical pmf approached with a histogram with small binwidth.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb89"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb89-1"><a></a>unif_cdf <span class="sc">|&gt;</span></span>
+<span id="cb89-2"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(x)) <span class="sc">+</span></span>
+<span id="cb89-3"><a></a>  <span class="fu">geom_histogram</span>(<span class="at">binwidth =</span> <span class="fl">0.005</span>) <span class="sc">+</span></span>
+<span id="cb89-4"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="W13_files/figure-revealjs/unnamed-chunk-42-1.png" width="960"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="normal-distribution-theoretical-vs.-samples" class="slide level2">
+<h2>Normal distribution theoretical vs.&nbsp;samples</h2>
+<p>The distribution function of a sample of 50 random numbers from a normal distribution.</p>
+<div class="columns">
+<div class="column" style="width:48%;">
+<p>Empirical and theoretical distribution function</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb90"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb90-1"><a></a>normal <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(<span class="dv">50</span>)</span>
+<span id="cb90-2"><a></a>normal_cdf <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">x =</span> normal) <span class="sc">%&gt;%</span></span>
+<span id="cb90-3"><a></a>  <span class="fu">arrange</span>(x) <span class="sc">%&gt;%</span> <span class="co"># We sort the data by size</span></span>
+<span id="cb90-4"><a></a>  <span class="fu">mutate</span>(<span class="at">cdf =</span> (<span class="dv">1</span><span class="sc">:</span><span class="fu">length</span>(normal)) <span class="sc">/</span> <span class="fu">length</span>(normal)) <span class="co"># cumulative probabilities</span></span>
+<span id="cb90-5"><a></a>normal_cdf <span class="sc">|&gt;</span></span>
+<span id="cb90-6"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(x, <span class="at">y =</span> cdf)) <span class="sc">+</span></span>
+<span id="cb90-7"><a></a>  <span class="fu">geom_step</span>() <span class="sc">+</span></span>
+<span id="cb90-8"><a></a>  <span class="fu">geom_function</span>(<span class="at">fun =</span> pnorm, <span class="at">color =</span> <span class="st">"red"</span>) <span class="sc">+</span></span>
+<span id="cb90-9"><a></a>  <span class="fu">xlim</span>(<span class="fu">c</span>(<span class="sc">-</span><span class="dv">3</span>, <span class="dv">3</span>)) <span class="sc">+</span></span>
+<span id="cb90-10"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="W13_files/figure-revealjs/unnamed-chunk-43-1.png" width="960"></p>
+</figure>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:48%;">
+<p>Empirical pmf approached with a histogram with small binwidth.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb91"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb91-1"><a></a>normal_cdf <span class="sc">|&gt;</span></span>
+<span id="cb91-2"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(x)) <span class="sc">+</span></span>
+<span id="cb91-3"><a></a>  <span class="fu">geom_histogram</span>(<span class="at">binwidth =</span> <span class="fl">0.005</span>) <span class="sc">+</span></span>
+<span id="cb91-4"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="W13_files/figure-revealjs/unnamed-chunk-44-1.png" width="960"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><span style="color:red;">This type of pmf does not show the characteristics of the distribution well.</span></p>
+</div></div>
+</section>
+<section id="larger-sample" class="slide level2">
+<h2>Larger sample</h2>
+<div class="fragment">
+<div class="columns">
+<div class="column" style="width:48%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb92"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb92-1"><a></a>normal <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(<span class="dv">5000</span>)</span>
+<span id="cb92-2"><a></a>normal_cdf <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">x =</span> normal) <span class="sc">%&gt;%</span></span>
+<span id="cb92-3"><a></a>  <span class="fu">arrange</span>(x) <span class="sc">%&gt;%</span> <span class="co"># We sort the data by size</span></span>
+<span id="cb92-4"><a></a>  <span class="fu">mutate</span>(<span class="at">cdf =</span> (<span class="dv">1</span><span class="sc">:</span><span class="fu">length</span>(normal)) <span class="sc">/</span> <span class="fu">length</span>(normal)) <span class="co"># cumulative probabilities</span></span>
+<span id="cb92-5"><a></a>normal_cdf <span class="sc">|&gt;</span></span>
+<span id="cb92-6"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(x, <span class="at">y =</span> cdf)) <span class="sc">+</span></span>
+<span id="cb92-7"><a></a>  <span class="fu">geom_step</span>() <span class="sc">+</span></span>
+<span id="cb92-8"><a></a>  <span class="fu">geom_function</span>(<span class="at">fun =</span> pnorm, <span class="at">color =</span> <span class="st">"red"</span>) <span class="sc">+</span></span>
+<span id="cb92-9"><a></a>  <span class="fu">xlim</span>(<span class="fu">c</span>(<span class="sc">-</span><span class="dv">4</span>, <span class="dv">4</span>)) <span class="sc">+</span></span>
+<span id="cb92-10"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="W13_files/figure-revealjs/unnamed-chunk-45-1.png" width="960"></p>
+</figure>
+</div>
+</div>
+</div>
+</div><div class="column" style="width:48%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb93"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb93-1"><a></a>normal_cdf <span class="sc">|&gt;</span></span>
+<span id="cb93-2"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(x)) <span class="sc">+</span></span>
+<span id="cb93-3"><a></a>  <span class="fu">geom_histogram</span>(<span class="at">binwidth =</span> <span class="fl">0.01</span>) <span class="sc">+</span></span>
+<span id="cb93-4"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="W13_files/figure-revealjs/unnamed-chunk-46-1.png" width="960"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+<!-- ## Solution: Probability density function { backround-color="aquamarine"}
+
+- When we have a functional form, the *derivative* of the *distribution function* is the [**probability density function**]{style='color:blue;'} (pdf) $f_X(x) = \frac{d}{dx}F_X(x)$. 
+- Consequently, $F_X(x) = \int_{-\infty}^x f_X(\xi)d\xi$. 
+- $\int_a^bf(x)dx$ is the probability that a value from the random variable $X$ lies between $a$ and $b$: $\text{Pr}(X \geq a \ \&\ X \leq b)$ or $\text{Pr}(X \in [a,b])$
+
+. . . 
+
+**The *pdf* is the analog of the *pmf* for continuous random variables.**
+
+Instead of the probability that $X$ takes a specific value $a$, we are interested in the probability that $X$ takes a value in an interval $[a,b]$.
+ -->
+</div>
+</section>
+<section id="distribution-functions-in-r" class="slide level2">
+<h2>Distribution Functions in R</h2>
+<p>Identifiers for distributions:<br>
+<code>unif</code> uniform distribution<br>
+<code>norm</code> normal distribution<br>
+<code>lnorm</code> lognormal distribution<br>
+<code>binom</code> binomial distribution<br>
+…</p>
+<div class="fragment">
+<p>There are many more!</p>
+</div>
+</section>
+<section id="normal-distribution-in-r" class="slide level2">
+<h2>Normal distribution in R</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb94"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb94-1"><a></a><span class="fu">tibble</span>(<span class="at">x =</span> <span class="fu">rnorm</span>(<span class="dv">1000</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb94-2"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(x)) <span class="sc">+</span></span>
+<span id="cb94-3"><a></a>  <span class="fu">geom_histogram</span>(<span class="fu">aes</span>(<span class="at">y =</span> ..density..), <span class="at">binwidth =</span> <span class="fl">0.1</span>) <span class="sc">+</span></span>
+<span id="cb94-4"><a></a>  <span class="fu">geom_density</span>() <span class="sc">+</span></span>
+<span id="cb94-5"><a></a>  <span class="fu">geom_function</span>(<span class="at">fun =</span> dnorm, <span class="at">color =</span> <span class="st">"red"</span>) <span class="sc">+</span></span>
+<span id="cb94-6"><a></a>  <span class="fu">xlim</span>(<span class="fu">c</span>(<span class="sc">-</span><span class="dv">5</span>, <span class="dv">5</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+
+</div>
+<img data-src="W13_files/figure-revealjs/unnamed-chunk-47-1.png" width="960" class="r-stretch"></section>
+<section id="lognormal-distribution" class="slide level2">
+<h2>Lognormal distribution</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb95"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb95-1"><a></a><span class="fu">tibble</span>(<span class="at">x =</span> <span class="fu">rlnorm</span>(<span class="dv">1000</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb95-2"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(x)) <span class="sc">+</span></span>
+<span id="cb95-3"><a></a>  <span class="fu">geom_histogram</span>(<span class="fu">aes</span>(<span class="at">y =</span> ..density..), <span class="at">binwidth =</span> <span class="fl">0.1</span>) <span class="sc">+</span></span>
+<span id="cb95-4"><a></a>  <span class="fu">geom_density</span>() <span class="sc">+</span></span>
+<span id="cb95-5"><a></a>  <span class="fu">geom_function</span>(<span class="at">fun =</span> dlnorm, <span class="at">color =</span> <span class="st">"red"</span>) <span class="sc">+</span></span>
+<span id="cb95-6"><a></a>  <span class="fu">xlim</span>(<span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="dv">10</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+
+</div>
+<img data-src="W13_files/figure-revealjs/unnamed-chunk-48-1.png" width="960" class="r-stretch"></section>
+<section id="distribution-parameters" class="slide level2">
+<h2>Distribution parameters</h2>
+<p>As empirical samples of numbers also theoretical distributions have an <strong>expected value</strong> or <strong>mean</strong> and a <strong>variance</strong> (and a <strong>standard deviation</strong>). In theoretical distributions they often become (related to) parameters of the distribution.</p>
+<p>The normal distribution has the parameters <code>mean</code> and <code>sd</code></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb96"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb96-1"><a></a><span class="fu">ggplot</span>() <span class="sc">+</span></span>
+<span id="cb96-2"><a></a>  <span class="fu">geom_function</span>(<span class="at">fun =</span> <span class="cf">function</span>(x) <span class="fu">dnorm</span>(x, <span class="at">mean =</span> <span class="dv">2</span>, <span class="at">sd =</span> <span class="dv">1</span>)) <span class="sc">+</span></span>
+<span id="cb96-3"><a></a>  <span class="fu">geom_function</span>(<span class="at">fun =</span> <span class="cf">function</span>(x) <span class="fu">dnorm</span>(x, <span class="at">mean =</span> <span class="sc">-</span><span class="dv">3</span>, <span class="at">sd =</span> <span class="dv">3</span>), <span class="at">color =</span> <span class="st">"red"</span>) <span class="sc">+</span></span>
+<span id="cb96-4"><a></a>  <span class="fu">geom_function</span>(</span>
+<span id="cb96-5"><a></a>    <span class="at">fun =</span> <span class="cf">function</span>(x) <span class="fu">dnorm</span>(x, <span class="at">mean =</span> <span class="dv">7</span>, <span class="at">sd =</span> <span class="fl">0.5</span>),</span>
+<span id="cb96-6"><a></a>    <span class="at">color =</span> <span class="st">"blue"</span></span>
+<span id="cb96-7"><a></a>  ) <span class="sc">+</span></span>
+<span id="cb96-8"><a></a>  <span class="fu">geom_function</span>(</span>
+<span id="cb96-9"><a></a>    <span class="at">fun =</span> <span class="cf">function</span>(x) <span class="fu">dnorm</span>(x, <span class="at">mean =</span> <span class="sc">-</span><span class="dv">1</span>, <span class="at">sd =</span> <span class="dv">6</span>),</span>
+<span id="cb96-10"><a></a>    <span class="at">color =</span> <span class="st">"green"</span></span>
+<span id="cb96-11"><a></a>  ) <span class="sc">+</span></span>
+<span id="cb96-12"><a></a>  <span class="fu">xlim</span>(<span class="sc">-</span><span class="dv">15</span>, <span class="dv">15</span>) <span class="sc">+</span></span>
+<span id="cb96-13"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+
+</div>
+<img data-src="W13_files/figure-revealjs/unnamed-chunk-49-1.png" width="1920" class="r-stretch"></section>
+<section id="galtons-data" class="slide level2">
+<h2>Galtons data</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb97"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb97-1"><a></a>gal_mean <span class="ot">&lt;-</span> <span class="fu">mean</span>(galton<span class="sc">$</span>Estimate)</span>
+<span id="cb97-2"><a></a>gal_sd <span class="ot">&lt;-</span> <span class="fu">sd</span>(galton<span class="sc">$</span>Estimate)</span>
+<span id="cb97-3"><a></a>galton <span class="sc">|&gt;</span></span>
+<span id="cb97-4"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(Estimate)) <span class="sc">+</span></span>
+<span id="cb97-5"><a></a>  <span class="fu">geom_histogram</span>(<span class="fu">aes</span>(<span class="at">y =</span> ..density..), <span class="at">binwidth =</span> <span class="dv">5</span>) <span class="sc">+</span></span>
+<span id="cb97-6"><a></a>  <span class="fu">geom_density</span>(<span class="at">color =</span> <span class="st">"blue"</span>) <span class="sc">+</span></span>
+<span id="cb97-7"><a></a>  <span class="fu">geom_function</span>(</span>
+<span id="cb97-8"><a></a>    <span class="at">fun =</span> dnorm,</span>
+<span id="cb97-9"><a></a>    <span class="at">args =</span> <span class="fu">list</span>(<span class="at">mean =</span> gal_mean, <span class="at">sd =</span> gal_sd),</span>
+<span id="cb97-10"><a></a>    <span class="at">color =</span> <span class="st">"red"</span></span>
+<span id="cb97-11"><a></a>  ) <span class="sc">+</span></span>
+<span id="cb97-12"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+
+</div>
+<img data-src="W13_files/figure-revealjs/unnamed-chunk-50-1.png" width="960" class="r-stretch"><p>A normal distribution fits OK.</p>
+</section>
+<section id="the-zoo-of-distributions" class="slide level2">
+<h2>The zoo of distributions</h2>
+<p>There are many probability distributions (implemented in R or not):<br>
+<a href="https://en.wikipedia.org/wiki/List_of_probability_distributions" class="uri">https://en.wikipedia.org/wiki/List_of_probability_distributions</a></p>
+<div class="fragment">
+<p>With interesting relations: (</p>
+<p><img data-src="https://upload.wikimedia.org/wikipedia/commons/6/69/Relationships_among_some_of_univariate_probability_distributions.jpg" style="width:60.0%"></p>
+<p>Source: <a href="https://en.wikipedia.org/wiki/Relationships_among_probability_distributions" class="uri">https://en.wikipedia.org/wiki/Relationships_among_probability_distributions</a>)</p>
+</div>
+</section>
+<section id="the-zoo-of-distributions-1" class="slide level2">
+<h2>The zoo of distributions</h2>
+<ul>
+<li>More important than knowing many distribution is to learn how to extract the idea of the <strong>underlying probabilistic model</strong>.
+<ul>
+<li>Examples:
+<ul>
+<li><em>Binomial distribution</em> as the number of successes in repeated Bernoulli trials.</li>
+<li><em>Poisson distribution</em> as the number of events in a given time interval.</li>
+<li><em>Normal distribution</em> as the sum of many independent random variables.</li>
+<li><em>Lognormal distribution</em> as the product of many independent random variables.</li>
+</ul></li>
+</ul></li>
+</ul>
+<div class="fragment">
+<p><span style="color:blue;">The normal distribution as a result of the <strong>central limit theorem</strong></span></p>
+<p>Averaging many independent random variables results in a normal distribution, regardless of what the distribution of the rrandom variables are.</p>
+<!-- # Central Limit Theorem {}
+
+- Why is the normal distribution so central in theory? 
+- Because of the central limit theorem, which is a great mathematical insights. 
+
+**Central Limit Theorem** (colloquial version) The sum of many independent random variables (which can have various distributions) approaches the normal distribution (for ever larger sums and proper normalization).
+
+. . . 
+
+$Y = X_1 + X_2 + \dots + X_n \to \text{Normal distribution}$ for large $n$
+
+- This holds for $X_i$ with any distributions (except with fat tails)!
+- The mean of the evolving normal distribution of $Y$ is the sum of the expected values of the $X_i$
+- The same holds for the variance
+
+## Test with sum of uniform samples {}
+
+
+::: {.cell}
+
+```{.r .cell-code}
+n <- 10000
+tibble(
+       X1 = runif(n),
+       X2 = runif(n),
+       X3 = runif(n),
+       X4 = runif(n),
+       X5 = runif(n),
+       X6 = runif(n),
+       X7 = runif(n),
+       X8 = runif(n),
+       X9 = runif(n)
+) %>%
+       mutate(
+              S2 = X1 + X2,
+              S5 = X1 + X2 + X3 + X4 + X5,
+              S9 = X1 + X2 + X3 + X4 + X5 + X6 + X7 + X8 + X9
+       ) %>%
+       ggplot() +
+       geom_histogram(
+              aes(x = X1, y = ..density..),
+              binwidth = 0.1,
+              alpha = 0.5
+       ) +
+       geom_histogram(
+              aes(x = S2, y = ..density..),
+              binwidth = 0.1,
+              fill = "green",
+              alpha = 0.5
+       ) +
+       geom_histogram(
+              aes(x = S5, y = ..density..),
+              binwidth = 0.1,
+              fill = "red",
+              alpha = 0.5
+       ) +
+       geom_histogram(
+              aes(x = S9, y = ..density..),
+              binwidth = 0.1,
+              fill = "blue",
+              alpha = 0.5
+       ) +
+       xlim(c(-0.5, 9))
+```
+
+::: {.cell-output-display}
+![](W13_files/figure-revealjs/unnamed-chunk-51-1.png){width=960}
+:::
+:::
+
+
+## Sums of random variables important? {}
+
+Why are sums of random variables important?
+
+- Sums of random variables are the theoretical foundation of linear models  $Y = \beta_0 + \beta_1X_1 + \dots + \beta_nX_n$
+- They appear also in generalized linear models as for the logistic regression. 
+
+
+## Products of Random Variables? {}
+
+What when $Y$ is the product of many positive-valued random variable?
+
+$Y = X_1 \cdot X_2 \cdot \dots \cdot X_n$
+
+. . . 
+
+Then
+
+$\log(Y) = \log(X_1) + \log(X_2) + \dots + \log(X_n) \to \text{Normal distribution}$ for large $n$ (central limit theorem)
+
+So, $\log(Y)$ tends to become normally distributed. 
+
+$Y$ is called to have a [**lognormal distribution**]{style='color:blue;'}.
+
+## Test with product of uniform samples {}
+
+
+::: {.cell}
+
+```{.r .cell-code}
+n <- 10000
+g <- tibble(
+       X1 = 2 * runif(n),
+       X2 = 2 * runif(n),
+       X3 = 2 * runif(n),
+       X4 = 2 * runif(n),
+       X5 = 2 * runif(n),
+       X6 = 2 * runif(n),
+       X7 = 2 * runif(n),
+       X8 = 2 * runif(n),
+       X9 = 2 * runif(n)
+) %>%
+       mutate(
+              S2 = X1 * X2,
+              S5 = X1 * X2 * X3 * X4 * X5,
+              S9 = X1 * X2 * X3 * X4 * X5 * X6 * X7 * X8 * X9
+       ) %>%
+       ggplot() +
+       geom_histogram(
+              aes(x = X1, y = ..density..),
+              binwidth = 0.1,
+              alpha = 0.5
+       ) +
+       geom_histogram(
+              aes(x = S2, y = ..density..),
+              binwidth = 0.1,
+              fill = "green",
+              alpha = 0.5
+       ) +
+       geom_histogram(
+              aes(x = S5, y = ..density..),
+              binwidth = 0.1,
+              fill = "red",
+              alpha = 0.5
+       ) +
+       geom_histogram(
+              aes(x = S9, y = ..density..),
+              binwidth = 0.1,
+              fill = "blue",
+              alpha = 0.5
+       ) +
+       xlim(c(-0.5, 9))
+g
+```
+
+::: {.cell-output-display}
+![](W13_files/figure-revealjs/unnamed-chunk-52-1.png){width=960}
+:::
+:::
+
+
+## Different distributions {}
+
+Distributions "live" on different domains. This determines which values for random numbers are theoretically possible.
+
+- What is the domain of *Binomially distributed* random numbers? [$\{0, ..., n\}$]{.fragment}
+- What is the domain of *Normally distributed* random numbers? [$(-\infty, +\infty$)]{.fragment}
+- What is the domain of *Lognormally distributed* random numbers? [$(0, +\infty$)]{.fragment}
+- What is the domain of *Uniformly distributed* random numbers? [$[0, 1]$]{.fragment}
+
+**Take away:**  
+For many variables there are better or worse candidates for a theoretical distribution to assume. 
+
+- Look at the empirical range and empircal distrbution of the variable
+- Think about the data generating process and how it may fit to a probability model -->
+
+
+<script type="webr-data">
+eyJvcHRpb25zIjp7ImJhc2VVcmwiOiJodHRwczovL3dlYnIuci13YXNtLm9yZy92MC42LjAvIn0sInBhY2thZ2VzIjp7InBrZ3MiOlsiZXZhbHVhdGUiLCJrbml0ciIsImh0bWx0b29scyIsImRwbHlyIiwiZ2dwbG90MiIsImluZmVyIl0sInJlcG9zIjpbXX0sInJlbmRlcl9kZiI6ImRlZmF1bHQifQ==
+</script>
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W3siY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0yIiwiaW5saW5lIjpmYWxzZSwibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV8yO1xuICBpZiAod2luZG93LkhUTUxXaWRnZXRzKSB7XG4gICAgd2luZG93LkhUTUxXaWRnZXRzLnN0YXRpY1JlbmRlcigpO1xuICB9XG4gIGlmICh3aW5kb3cuUGFnZWRUYWJsZURvYykge1xuICAgIHdpbmRvdy5QYWdlZFRhYmxlRG9jLmluaXRBbGwoKTtcbiAgfVxufVxuIn0seyJjZWxsTmFtZSI6IndlYnItMiIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzIgPSB7XG4gIGNvbnN0IHsgV2ViUkV4ZXJjaXNlRWRpdG9yLCBiNjREZWNvZGUgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG4gIGNvbnN0IHNjcmlwdENvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwid2Vici0yLWNvbnRlbnRzXFxcIl1gKS50ZXh0Q29udGVudDtcbiAgY29uc3QgYmxvY2sgPSBKU09OLnBhcnNlKGI2NERlY29kZShzY3JpcHRDb250ZW50KSk7XG5cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oeyBpZDogYHdlYnItMi1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV8yID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl8yLCB7fSk7XG4ifSx7ImNlbGxOYW1lIjoid2Vici13aWRnZXQtMSIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMTtcbiAgaWYgKHdpbmRvdy5IVE1MV2lkZ2V0cykge1xuICAgIHdpbmRvdy5IVE1MV2lkZ2V0cy5zdGF0aWNSZW5kZXIoKTtcbiAgfVxuICBpZiAod2luZG93LlBhZ2VkVGFibGVEb2MpIHtcbiAgICB3aW5kb3cuUGFnZWRUYWJsZURvYy5pbml0QWxsKCk7XG4gIH1cbn1cbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLTEiLCJpbmxpbmUiOmZhbHNlLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0Iiwic291cmNlIjoidmlld29mIF93ZWJyX2VkaXRvcl8xID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMS1jb250ZW50c1xcXCJdYCkudGV4dENvbnRlbnQ7XG4gIGNvbnN0IGJsb2NrID0gSlNPTi5wYXJzZShiNjREZWNvZGUoc2NyaXB0Q29udGVudCkpO1xuXG4gIGNvbnN0IG9wdGlvbnMgPSBPYmplY3QuYXNzaWduKHsgaWQ6IGB3ZWJyLTEtY29udGVudHNgIH0sIGJsb2NrLmF0dHIpO1xuICBjb25zdCBlZGl0b3IgPSBuZXcgV2ViUkV4ZXJjaXNlRWRpdG9yKHdlYlJPanMud2ViUlByb21pc2UsIGJsb2NrLmNvZGUsIG9wdGlvbnMpO1xuXG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxuX3dlYnJfdmFsdWVfMSA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfMSwge30pO1xuIn0seyJjZWxsTmFtZSI6IndlYnItcHJlbHVkZSIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IndlYlJPanMgPSB7XG4gIGNvbnN0IHsgV2ViUiwgQ2hhbm5lbFR5cGUgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWUuV2ViUjtcbiAgY29uc3Qge1xuICAgIFdlYlJFdmFsdWF0b3IsXG4gICAgV2ViUkVudmlyb25tZW50TWFuYWdlcixcbiAgICBzZXR1cFIsXG4gICAgYjY0RGVjb2RlLFxuICAgIGNvbGxhcHNlUGF0aFxuICB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcblxuICBjb25zdCBzdGF0dXNDb250YWluZXIgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZChcImV4ZXJjaXNlLWxvYWRpbmctc3RhdHVzXCIpO1xuICBjb25zdCBpbmRpY2F0b3JDb250YWluZXIgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZChcImV4ZXJjaXNlLWxvYWRpbmctaW5kaWNhdG9yXCIpO1xuICBpbmRpY2F0b3JDb250YWluZXIuY2xhc3NMaXN0LnJlbW92ZShcImQtbm9uZVwiKTtcblxuICBsZXQgc3RhdHVzVGV4dCA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoXCJkaXZcIilcbiAgc3RhdHVzVGV4dC5jbGFzc0xpc3QgPSBcImV4ZXJjaXNlLWxvYWRpbmctZGV0YWlsc1wiO1xuICBzdGF0dXNUZXh0ID0gc3RhdHVzQ29udGFpbmVyLmFwcGVuZENoaWxkKHN0YXR1c1RleHQpO1xuICBzdGF0dXNUZXh0LnRleHRDb250ZW50ID0gYEluaXRpYWxpc2VgO1xuXG4gIC8vIEhvaXN0IGluZGljYXRvciBvdXQgZnJvbSBmaW5hbCBzbGlkZSB3aGVuIHJ1bm5pbmcgdW5kZXIgcmV2ZWFsXG4gIGNvbnN0IHJldmVhbFN0YXR1cyA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoXCIucmV2ZWFsIC5leGVyY2lzZS1sb2FkaW5nLWluZGljYXRvclwiKTtcbiAgaWYgKHJldmVhbFN0YXR1cykge1xuICAgIHJldmVhbFN0YXR1cy5yZW1vdmUoKTtcbiAgICBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKFwiLnJldmVhbCA+IC5zbGlkZXNcIikuYXBwZW5kQ2hpbGQocmV2ZWFsU3RhdHVzKTtcbiAgfVxuXG4gIC8vIE1ha2UgYW55IHJldmVhbCBzbGlkZXMgd2l0aCBsaXZlIGNlbGxzIHNjcm9sbGFibGVcbiAgZG9jdW1lbnQucXVlcnlTZWxlY3RvckFsbChcIi5yZXZlYWwgLmV4ZXJjaXNlLWNlbGxcIikuZm9yRWFjaCgoZWwpID0+IHtcbiAgICBlbC5jbG9zZXN0KCdzZWN0aW9uLnNsaWRlJykuY2xhc3NMaXN0LmFkZChcInNjcm9sbGFibGVcIik7XG4gIH0pXG5cbiAgLy8gd2ViUiBzdXBwbGVtZW50YWwgZGF0YSBhbmQgb3B0aW9uc1xuICBjb25zdCBkYXRhQ29udGVudCA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoYHNjcmlwdFt0eXBlPVxcXCJ3ZWJyLWRhdGFcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBkYXRhID0gSlNPTi5wYXJzZShiNjREZWNvZGUoZGF0YUNvbnRlbnQpKTtcblxuICAvLyBHcmFiIGxpc3Qgb2YgcmVzb3VyY2VzIHRvIGJlIGRvd25sb2FkZWRcbiAgY29uc3QgZmlsZXNDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcInZmcy1maWxlXFxcIl1gKS50ZXh0Q29udGVudDtcbiAgY29uc3QgZmlsZXMgPSBKU09OLnBhcnNlKGI2NERlY29kZShmaWxlc0NvbnRlbnQpKTtcblxuICAvLyBJbml0aWFsaXNlIHdlYlIgYW5kIHNldHVwIGZvciBSIGNvZGUgZXZhbHVhdGlvblxuICBsZXQgd2ViUlByb21pc2UgPSAoYXN5bmMgKHdlYlIpID0+IHtcbiAgICBzdGF0dXNUZXh0LnRleHRDb250ZW50ID0gYERvd25sb2FkaW5nIHdlYlJgO1xuICAgIGF3YWl0IHdlYlIuaW5pdCgpO1xuXG4gICAgLy8gSW5zdGFsbCBwcm92aWRlZCBsaXN0IG9mIHBhY2thZ2VzXG4gICAgLy8gRW5zdXJlIHdlYlIgZGVmYXVsdCByZXBvIGlzIGluY2x1ZGVkXG4gICAgZGF0YS5wYWNrYWdlcy5yZXBvcy5wdXNoKFwiaHR0cHM6Ly9yZXBvLnItd2FzbS5vcmdcIilcbiAgICBhd2FpdCBkYXRhLnBhY2thZ2VzLnBrZ3MubWFwKChwa2cpID0+ICgpID0+IHtcbiAgICAgIHN0YXR1c1RleHQudGV4dENvbnRlbnQgPSBgRG93bmxvYWRpbmcgcGFja2FnZTogJHtwa2d9YDtcbiAgICAgIHJldHVybiB3ZWJSLmV2YWxSVm9pZChgXG4gICAgICAgIHdlYnI6Omluc3RhbGwocGtnLCByZXBvcyA9IHJlcG9zKVxuICAgICAgICBsaWJyYXJ5KHBrZywgY2hhcmFjdGVyLm9ubHkgPSBUUlVFKVxuICAgICAgYCwgeyBlbnY6IHtcbiAgICAgICAgcGtnOiBwa2csXG4gICAgICAgIHJlcG9zOiBkYXRhLnBhY2thZ2VzLnJlcG9zLFxuICAgICAgfX0pO1xuICAgIH0pLnJlZHVjZSgoY3VyLCBuZXh0KSA9PiBjdXIudGhlbihuZXh0KSwgUHJvbWlzZS5yZXNvbHZlKCkpO1xuXG4gICAgLy8gRG93bmxvYWQgYW5kIGluc3RhbGwgcmVzb3VyY2VzXG4gICAgYXdhaXQgZmlsZXMubWFwKChmaWxlKSA9PiBhc3luYyAoKSA9PiB7XG4gICAgICBjb25zdCBuYW1lID0gZmlsZS5zdWJzdHJpbmcoZmlsZS5sYXN0SW5kZXhPZignLycpICsgMSk7XG4gICAgICBzdGF0dXNUZXh0LnRleHRDb250ZW50ID0gYERvd25sb2FkaW5nIHJlc291cmNlOiAke25hbWV9YDtcbiAgICAgIGNvbnN0IHJlc3BvbnNlID0gYXdhaXQgZmV0Y2goZmlsZSk7XG4gICAgICBpZiAoIXJlc3BvbnNlLm9rKSB7XG4gICAgICAgIHRocm93IG5ldyBFcnJvcihgQ2FuJ3QgZG93bmxvYWQgXFxgJHtmaWxlfVxcYC4gRXJyb3IgJHtyZXNwb25zZS5zdGF0dXN9OiBcIiR7cmVzcG9uc2Uuc3RhdHVzVGV4dH1cIi5gKTtcbiAgICAgIH1cbiAgICAgIGNvbnN0IGRhdGEgPSBhd2FpdCByZXNwb25zZS5hcnJheUJ1ZmZlcigpO1xuXG4gICAgICAvLyBTdG9yZSBVUkxzIGluIHRoZSBjd2Qgd2l0aG91dCBhbnkgc3ViZGlyZWN0b3J5IHN0cnVjdHVyZVxuICAgICAgaWYgKGZpbGUuaW5jbHVkZXMoXCI6Ly9cIikpIHtcbiAgICAgICAgZmlsZSA9IG5hbWU7XG4gICAgICB9XG5cbiAgICAgIC8vIENvbGxhcHNlIGhpZ2hlciBkaXJlY3Rvcnkgc3RydWN0dXJlXG4gICAgICBmaWxlID0gY29sbGFwc2VQYXRoKGZpbGUpO1xuXG4gICAgICAvLyBDcmVhdGUgZGlyZWN0b3J5IHRyZWUsIGlnbm9yaW5nIFwiZGlyZWN0b3J5IGV4aXN0c1wiIFZGUyBlcnJvcnNcbiAgICAgIGNvbnN0IHBhcnRzID0gZmlsZS5zcGxpdCgnLycpLnNsaWNlKDAsIC0xKTtcbiAgICAgIGxldCBwYXRoID0gJyc7XG4gICAgICB3aGlsZSAocGFydHMubGVuZ3RoID4gMCkge1xuICAgICAgICBwYXRoICs9IHBhcnRzLnNoaWZ0KCkgKyAnLyc7XG4gICAgICAgIGNvbnN0IGFuYWx5c2lzID0gYXdhaXQgd2ViUi5GUy5hbmFseXplUGF0aChwYXRoKTtcbiAgICAgICAgaWYgKCFhbmFseXNpcy5leGlzdHMpIHtcbiAgICAgICAgICB0cnkge1xuICAgICAgICAgICAgYXdhaXQgd2ViUi5GUy5ta2RpcihwYXRoKTtcbiAgICAgICAgICB9IGNhdGNoIChlKSB7XG4gICAgICAgICAgICB0aHJvdyBuZXcgRXJyb3IoYEZpbGVzeXN0ZW0gRXJyb3I6IFwiJHtlLm1lc3NhZ2V9XCIuYCk7XG4gICAgICAgICAgfVxuICAgICAgICB9XG4gICAgICB9XG5cbiAgICAgIC8vIFdyaXRlIHRoaXMgZmlsZSB0byB0aGUgVkZTXG4gICAgICByZXR1cm4gYXdhaXQgd2ViUi5GUy53cml0ZUZpbGUoZmlsZSwgbmV3IFVpbnQ4QXJyYXkoZGF0YSkpO1xuICAgIH0pLnJlZHVjZSgoY3VyLCBuZXh0KSA9PiBjdXIudGhlbihuZXh0KSwgUHJvbWlzZS5yZXNvbHZlKCkpO1xuXG4gICAgc3RhdHVzVGV4dC50ZXh0Q29udGVudCA9IGBJbnN0YWxsaW5nIHdlYlIgc2hpbXNgO1xuICAgIGF3YWl0IHdlYlIuZXZhbFJWb2lkKGB3ZWJyOjpzaGltX2luc3RhbGwoKWApO1xuXG4gICAgc3RhdHVzVGV4dC50ZXh0Q29udGVudCA9IGBXZWJSIGVudmlyb25tZW50IHNldHVwYDtcbiAgICBhd2FpdCBzZXR1cFIod2ViUiwgZGF0YSk7XG5cbiAgICBzdGF0dXNUZXh0LnJlbW92ZSgpO1xuICAgIGlmIChzdGF0dXNDb250YWluZXIuY2hpbGRyZW4ubGVuZ3RoID09IDApIHtcbiAgICAgIHN0YXR1c0NvbnRhaW5lci5wYXJlbnROb2RlLnJlbW92ZSgpO1xuICAgIH1cbiAgICByZXR1cm4gd2ViUjtcbiAgfSkobmV3IFdlYlIoZGF0YS5vcHRpb25zKSk7XG5cbiAgLy8gS2VlcCB0cmFjayBvZiBpbml0aWFsIE9KUyBibG9jayByZW5kZXJcbiAgY29uc3QgcmVuZGVyZWRPanMgPSB7fTtcblxuICBjb25zdCBwcm9jZXNzID0gYXN5bmMgKGNvbnRleHQsIGlucHV0cykgPT4ge1xuICAgIGNvbnN0IHdlYlIgPSBhd2FpdCB3ZWJSUHJvbWlzZTtcbiAgICBjb25zdCBldmFsdWF0b3IgPSBuZXcgV2ViUkV2YWx1YXRvcih3ZWJSLCBjb250ZXh0KVxuICAgIGF3YWl0IGV2YWx1YXRvci5wcm9jZXNzKGlucHV0cyk7XG4gICAgcmV0dXJuIGV2YWx1YXRvci5jb250YWluZXI7XG4gIH1cblxuICByZXR1cm4ge1xuICAgIHByb2Nlc3MsXG4gICAgd2ViUlByb21pc2UsXG4gICAgcmVuZGVyZWRPanMsXG4gIH07XG59XG4ifV19
+</script>
+<div id="exercise-loading-indicator" class="exercise-loading-indicator d-none d-flex align-items-center gap-2">
+<div id="exercise-loading-status" class="d-flex gap-2">
+
+</div>
+<div class="spinner-grow spinner-grow-sm">
+
+</div>
+</div>
+<script type="vfs-file">
+W10=
+</script>
+</div>
+</section></section>
+    </div>
+  <div class="quarto-auto-generated-content" style="display: none;">
+<p><img src="img/ConstructorUniversity.png" class="slide-logo"></p>
+<div class="footer footer-default">
+<p>MDSSB-DSCO-02: Data Science Concepts</p>
+</div>
+</div></div>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script>
+  <script src="../site_libs/revealjs/dist/reveal.js"></script>
+  <!-- reveal.js plugins -->
+  <script src="../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.js"></script>
+  <script src="../site_libs/revealjs/plugin/pdf-export/pdfexport.js"></script>
+  <script src="../site_libs/revealjs/plugin/reveal-menu/menu.js"></script>
+  <script src="../site_libs/revealjs/plugin/reveal-menu/quarto-menu.js"></script>
+  <script src="../site_libs/revealjs/plugin/reveal-chalkboard/plugin.js"></script>
+  <script src="../site_libs/revealjs/plugin/quarto-support/support.js"></script>
+  
+
+  <script src="../site_libs/revealjs/plugin/notes/notes.js"></script>
+  <script src="../site_libs/revealjs/plugin/search/search.js"></script>
+  <script src="../site_libs/revealjs/plugin/zoom/zoom.js"></script>
+  <script src="../site_libs/revealjs/plugin/math/math.js"></script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+'controlsAuto': true,
+'previewLinksAuto': false,
+'pdfSeparateFragments': false,
+'autoAnimateEasing': "ease",
+'autoAnimateDuration': 1,
+'autoAnimateUnmatched': true,
+'jumpToSlide': true,
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleChalkboard(event)\"><kbd>b</kbd> Toggle Chalkboard</a></li>\n<li class=\"slide-tool-item\" data-item=\"6\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleNotesCanvas(event)\"><kbd>c</kbd> Toggle Notes Canvas</a></li>\n<li class=\"slide-tool-item\" data-item=\"7\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.downloadDrawings(event)\"><kbd>d</kbd> Download Drawings</a></li>\n<li class=\"slide-tool-item\" data-item=\"8\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'chalkboard': {"buttons":true},
+'smaller': true,
+ 
+        // Display controls in the bottom right corner
+        controls: false,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: false,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'edges',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: true,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: true,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'linear',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: false,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: true,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'none',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'none',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1050,
+
+        height: 700,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 0.1,
+
+        math: {
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [QuartoLineHighlight, PdfExport, RevealMenu, RevealChalkboard, QuartoSupport,
+
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    <script type="ojs-module-contents">
+    eyJjb250ZW50cyI6W119
+    </script>
+    <script type="module">
+    if (window.location.protocol === "file:") { alert("The OJS runtime does not work with file:// URLs. Please use a web server to view this document."); }
+    window._ojs.paths.runtimeToDoc = "../../lectures";
+    window._ojs.paths.runtimeToRoot = "../..";
+    window._ojs.paths.docToRoot = "..";
+    window._ojs.selfContained = false;
+    window._ojs.runtime.interpretFromScriptTags();
+    </script>
+    
+    <script>
+      // htmlwidgets need to know to resize themselves when slides are shown/hidden.
+      // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
+      // slide changes (different for each slide format).
+      (function () {
+        // dispatch for htmlwidgets
+        function fireSlideEnter() {
+          const event = window.document.createEvent("Event");
+          event.initEvent("slideenter", true, true);
+          window.document.dispatchEvent(event);
+        }
+
+        function fireSlideChanged(previousSlide, currentSlide) {
+          fireSlideEnter();
+
+          // dispatch for shiny
+          if (window.jQuery) {
+            if (previousSlide) {
+              window.jQuery(previousSlide).trigger("hidden");
+            }
+            if (currentSlide) {
+              window.jQuery(currentSlide).trigger("shown");
+            }
+          }
+        }
+
+        // hookup for slidy
+        if (window.w3c_slidy) {
+          window.w3c_slidy.add_observer(function (slide_num) {
+            // slide_num starts at position 1
+            fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
+          });
+        }
+
+      })();
+    </script>
+
+    <script id="quarto-html-after-body" type="application/javascript">
+      window.document.addEventListener("DOMContentLoaded", function (event) {
+        const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+        tabsets.forEach(function(tabset) {
+          const tabby = new Tabby('#' + tabset.id);
+        });
+        const isCodeAnnotation = (el) => {
+          for (const clz of el.classList) {
+            if (clz.startsWith('code-annotation-')) {                     
+              return true;
+            }
+          }
+          return false;
+        }
+        const onCopySuccess = function(e) {
+          // button target
+          const button = e.trigger;
+          // don't keep focus
+          button.blur();
+          // flash "checked"
+          button.classList.add('code-copy-button-checked');
+          var currentTitle = button.getAttribute("title");
+          button.setAttribute("title", "Copied!");
+          let tooltip;
+          if (window.bootstrap) {
+            button.setAttribute("data-bs-toggle", "tooltip");
+            button.setAttribute("data-bs-placement", "left");
+            button.setAttribute("data-bs-title", "Copied!");
+            tooltip = new bootstrap.Tooltip(button, 
+              { trigger: "manual", 
+                customClass: "code-copy-button-tooltip",
+                offset: [0, -8]});
+            tooltip.show();    
+          }
+          setTimeout(function() {
+            if (tooltip) {
+              tooltip.hide();
+              button.removeAttribute("data-bs-title");
+              button.removeAttribute("data-bs-toggle");
+              button.removeAttribute("data-bs-placement");
+            }
+            button.setAttribute("title", currentTitle);
+            button.classList.remove('code-copy-button-checked');
+          }, 1000);
+          // clear code selection
+          e.clearSelection();
+        }
+        const getTextToCopy = function(trigger) {
+          const outerScaffold = trigger.parentElement.cloneNode(true);
+          const codeEl = outerScaffold.querySelector('code');
+          for (const childEl of codeEl.children) {
+            if (isCodeAnnotation(childEl)) {
+              childEl.remove();
+            }
+          }
+          return codeEl.innerText;
+        }
+        const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+          text: getTextToCopy
+        });
+        clipboard.on('success', onCopySuccess);
+        if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+          const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+            text: getTextToCopy,
+            container: window.document.getElementById('quarto-embedded-source-code-modal')
+          });
+          clipboardModal.on('success', onCopySuccess);
+        }
+          var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+          var mailtoRegex = new RegExp(/^mailto:/);
+            var filterRegex = new RegExp("https:\/\/CU-F26-MDSSB-01-Concepts-Tools\.github\.io\/Website\/");
+          var isInternal = (href) => {
+              return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+          }
+          // Inspect non-navigation links and adorn them if external
+         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          for (var i=0; i<links.length; i++) {
+            const link = links[i];
+            if (!isInternal(link.href)) {
+              // undo the damage that might have been done by quarto-nav.js in the case of
+              // links that we want to consider external
+              if (link.dataset.originalHref !== undefined) {
+                link.href = link.dataset.originalHref;
+              }
+            }
+          }
+        function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+          const config = {
+            allowHTML: true,
+            maxWidth: 500,
+            delay: 100,
+            arrow: false,
+            appendTo: function(el) {
+                return el.closest('section.slide') || el.parentElement;
+            },
+            interactive: true,
+            interactiveBorder: 10,
+            theme: 'light-border',
+            placement: 'bottom-start',
+          };
+          if (contentFn) {
+            config.content = contentFn;
+          }
+          if (onTriggerFn) {
+            config.onTrigger = onTriggerFn;
+          }
+          if (onUntriggerFn) {
+            config.onUntrigger = onUntriggerFn;
+          }
+            config['offset'] = [0,0];
+            config['maxWidth'] = 700;
+          window.tippy(el, config); 
+        }
+        const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+        for (var i=0; i<noterefs.length; i++) {
+          const ref = noterefs[i];
+          tippyHover(ref, function() {
+            // use id or data attribute instead here
+            let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+            try { href = new URL(href).hash; } catch {}
+            const id = href.replace(/^#\/?/, "");
+            const note = window.document.getElementById(id);
+            if (note) {
+              return note.innerHTML;
+            } else {
+              return "";
+            }
+          });
+        }
+        const findCites = (el) => {
+          const parentEl = el.parentElement;
+          if (parentEl) {
+            const cites = parentEl.dataset.cites;
+            if (cites) {
+              return {
+                el,
+                cites: cites.split(' ')
+              };
+            } else {
+              return findCites(el.parentElement)
+            }
+          } else {
+            return undefined;
+          }
+        };
+        var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+        for (var i=0; i<bibliorefs.length; i++) {
+          const ref = bibliorefs[i];
+          const citeInfo = findCites(ref);
+          if (citeInfo) {
+            tippyHover(citeInfo.el, function() {
+              var popup = window.document.createElement('div');
+              citeInfo.cites.forEach(function(cite) {
+                var citeDiv = window.document.createElement('div');
+                citeDiv.classList.add('hanging-indent');
+                citeDiv.classList.add('csl-entry');
+                var biblioDiv = window.document.getElementById('ref-' + cite);
+                if (biblioDiv) {
+                  citeDiv.innerHTML = biblioDiv.innerHTML;
+                }
+                popup.appendChild(citeDiv);
+              });
+              return popup.innerHTML;
+            });
+          }
+        }
+      });
+      </script>
+    
+
+</body></html>
