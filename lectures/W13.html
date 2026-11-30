@@ -12,7 +12,7 @@
   <meta name="generator" content="quarto-1.9.36">
 
   <meta name="author" content="Jan Lorenz">
-  <title>Data Science Concepts / Data Science Tools – W#13: Hypothesis Testing, Matrices, Probability</title>
+  <title>Data Science Concepts / Data Science Tools – W#13: Matrices, Probability</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
@@ -204,7 +204,7 @@
     <div class="slides">
 
 <section id="title-slide" class="quarto-title-block center">
-  <h1 class="title">W#13: Hypothesis Testing, Matrices, Probability</h1>
+  <h1 class="title">W#13: Matrices, Probability</h1>
 
 <div class="quarto-title-authors">
 <div class="quarto-title-author">
@@ -225,12 +225,19 @@ Jan Lorenz
 </ul>
 </nav>
 </section>
-<section class="slide level2">
-
-<p>hdf</p>
-</section>
 <section id="preliminary" class="slide level2">
 <h2>Preliminary</h2>
+<!-- To Integrate
+Dragolov: 
+- Probability Sample -> Probability 
+- Stratified Sample (see strata argument in initial_split
+peng_split <- initial_split(na.omit(penguins), prop = 0.8, strata = sex) )
+Boehnke: authoritarianism predict political activism 
+Kühnen: 
+Explaining correlations: Three possibilities
+A -> B, B -> A, A <- C -> B
+Random Assignment
+Internal and External Validity -->
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a></a><span class="fu">library</span>(tidyverse)</span>
 <span id="cb1-2"><a></a><span class="fu">library</span>(readxl)</span>
@@ -522,26 +529,14 @@ eyJhdHRyIjp7ImVkaXQiOnRydWUsImV2YWwiOnRydWV9LCJjb2RlIjoieCA8LSAxOjRcbnhcbnQoeClc
 [2,]    8   11
 [3,]    9   12</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a></a>A <span class="sc">%*%</span> B</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>     [,1] [,2]
-[1,]   76  103
-[2,]  100  136</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a></a>B <span class="sc">%*%</span> A</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>     [,1] [,2] [,3]
-[1,]   27   61   95
-[2,]   30   68  106
-[3,]   33   75  117</code></pre>
-</div>
-</div>
+<p>Test <code>A %*% B</code> and <code>B %*% A</code></p>
 <div>
 <div id="webr-2" class="exercise-cell">
 
 </div>
 <script type="webr-2-contents">
-eyJhdHRyIjp7ImVkaXQiOnRydWUsImV2YWwiOnRydWV9LCJjb2RlIjoiQSAlKiUgQiJ9
+eyJhdHRyIjp7ImVkaXQiOnRydWUsImV2YWwiOnRydWV9LCJjb2RlIjoiQSA8LSBtYXRyaXgoMTo2LCBucm93ID0gMilcbkIgPC0gbWF0cml4KDc6MTIsIG5yb3cgPSAzKVxuQSAlKiUgQiJ9
 </script>
 </div>
 </section>
@@ -566,8 +561,8 @@ eyJhdHRyIjp7ImVkaXQiOnRydWUsImV2YWwiOnRydWV9LCJjb2RlIjoiQSAlKiUgQiJ9
 <ul>
 <li>Think of an dot product as relating the length of the vectors and their angle like this</li>
 </ul>
-<p><img data-src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/Inner-product-angle.png/450px-Inner-product-angle.png"></p>
-<p>(In the graphic <span class="math inline">\(x\cdot y\)</span> stands for <span class="math inline">\(x^Ty\)</span>)</p>
+<p><img data-src="img/Inner-product-angle.svg.webp" style="width:80.0%"></p>
+<p>(In the graphic <span class="math inline">\(x\cdot y\)</span> stands for <span class="math inline">\(x^Ty\)</span>, and <span class="math inline">\(|x|\)</span> for <span class="math inline">\(\|x\|\)</span>)</p>
 </div></div>
 </section>
 <section id="orthogonality-of-vectors" class="slide level2" data-background-color="aquamarine">
@@ -643,9 +638,11 @@ eyJhdHRyIjp7ImVkaXQiOnRydWUsImV2YWwiOnRydWV9LCJjb2RlIjoiQSAlKiUgQiJ9
 <section id="linear-models-in-matrix-language" class="slide level2 scrollable">
 <h2>Linear Models in Matrix Language</h2>
 <p>This is the equation of a model:</p>
-<p>average <code>flipper_length_mm</code> <span class="math inline">\(= \beta_0 + \beta_1\cdot\)</span> <code>body_mass_g</code> <span class="math inline">\(+ \beta_2\cdot\)</span> <code>bill_length_mm</code> $ + _3$ <code>bill_length_mm</code></p>
-<p>More mathy renamed: <span class="math inline">\(Y = \beta_0 + \beta_1X_1+ \beta_2X_2 + \beta_3X_3+ \varepsilon\)</span><br>
-We also add <span class="math inline">\(\varepsilon\)</span> as the unknown error the model cannot capture. (So, we do not need to write “average” <span class="math inline">\(Y\)</span>)</p>
+<p>average <code>flipper_length_mm</code> <span class="math inline">\(= \beta_0 + \beta_1\cdot\)</span> <code>body_mass_g</code> <span class="math inline">\(+ \beta_2\cdot\)</span> <code>bill_length_mm</code> <span class="math inline">\(+ \beta_3\cdot\)</span> <code>bill_length_mm</code></p>
+<div class="fragment">
+<p>Renamed, more “mathy”: <span class="math inline">\(Y = \beta_0 + \beta_1X_1+ \beta_2X_2 + \beta_3X_3+ \varepsilon\)</span></p>
+<p>We add <span class="math inline">\(\varepsilon\)</span> as the unknown error the model cannot capture. That is, why we do not need to write “average” <span class="math inline">\(Y\)</span> anymore, just <span class="math inline">\(Y\)</span>.</p>
+</div>
 <div class="fragment">
 <p>For matrix description we join <span class="math inline">\(X_1\)</span>, <span class="math inline">\(X_2\)</span>, and <span class="math inline">\(X_3\)</span> as columns in the matrix <span class="math inline">\(X\)</span> and put a matrix of ones as <span class="math inline">\(X_0\)</span> for the intercept as another column, and the intercept <span class="math inline">\(\beta_0\)</span> and the coefficients <span class="math inline">\(\beta_1\)</span>, <span class="math inline">\(\beta_2\)</span>, and <span class="math inline">\(\beta_3\)</span> into a vector <span class="math inline">\(\beta\)</span>.</p>
 <p><span class="red"><strong>The matrix form:</strong></span> <span class="math inline">\(Y = X\cdot\beta + \varepsilon\)</span></p>
@@ -653,30 +650,30 @@ We also add <span class="math inline">\(\varepsilon\)</span> as the unknown erro
 </div>
 <div class="fragment">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a></a>penguins <span class="ot">&lt;-</span> <span class="fu">na.omit</span>(penguins)</span>
-<span id="cb32-2"><a></a></span>
-<span id="cb32-3"><a></a>peng_fit <span class="ot">&lt;-</span> <span class="fu">linear_reg</span>() <span class="sc">|&gt;</span></span>
-<span id="cb32-4"><a></a>  <span class="fu">set_engine</span>(<span class="st">"lm"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb32-5"><a></a>  <span class="fu">fit</span>(</span>
-<span id="cb32-6"><a></a>    flipper_length_mm <span class="sc">~</span> body_mass_g <span class="sc">+</span> bill_length_mm <span class="sc">+</span> bill_depth_mm,</span>
-<span id="cb32-7"><a></a>    <span class="at">data =</span> penguins</span>
-<span id="cb32-8"><a></a>  )</span>
-<span id="cb32-9"><a></a></span>
-<span id="cb32-10"><a></a>beta <span class="ot">&lt;-</span> peng_fit<span class="sc">$</span>fit<span class="sc">$</span>coefficients</span>
-<span id="cb32-11"><a></a>beta</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a></a>penguins <span class="ot">&lt;-</span> <span class="fu">na.omit</span>(penguins)</span>
+<span id="cb28-2"><a></a></span>
+<span id="cb28-3"><a></a>peng_fit <span class="ot">&lt;-</span> <span class="fu">linear_reg</span>() <span class="sc">|&gt;</span></span>
+<span id="cb28-4"><a></a>  <span class="fu">set_engine</span>(<span class="st">"lm"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb28-5"><a></a>  <span class="fu">fit</span>(</span>
+<span id="cb28-6"><a></a>    flipper_length_mm <span class="sc">~</span> body_mass_g <span class="sc">+</span> bill_length_mm <span class="sc">+</span> bill_depth_mm,</span>
+<span id="cb28-7"><a></a>    <span class="at">data =</span> penguins</span>
+<span id="cb28-8"><a></a>  )</span>
+<span id="cb28-9"><a></a></span>
+<span id="cb28-10"><a></a>beta <span class="ot">&lt;-</span> peng_fit<span class="sc">$</span>fit<span class="sc">$</span>coefficients</span>
+<span id="cb28-11"><a></a>beta</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>   (Intercept)    body_mass_g bill_length_mm  bill_depth_mm 
   156.78217410     0.01096719     0.58843506    -1.62201792 </code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a></a>X <span class="ot">&lt;-</span> penguins <span class="sc">|&gt;</span></span>
-<span id="cb34-2"><a></a>  <span class="fu">select</span>(body_mass_g, bill_length_mm, bill_depth_mm) <span class="sc">|&gt;</span></span>
-<span id="cb34-3"><a></a>  <span class="fu">mutate</span>(<span class="at">intercept =</span> <span class="dv">1</span>) <span class="sc">|&gt;</span> <span class="co"># We add a column of ones for the intercept</span></span>
-<span id="cb34-4"><a></a>  <span class="fu">select</span>(intercept, <span class="fu">everything</span>()) <span class="sc">|&gt;</span></span>
-<span id="cb34-5"><a></a>  <span class="fu">as.matrix</span>()</span>
-<span id="cb34-6"><a></a>Y <span class="ot">&lt;-</span> <span class="fu">matrix</span>(penguins<span class="sc">$</span>flipper_length_mm, <span class="at">ncol =</span> <span class="dv">1</span>)</span>
-<span id="cb34-7"><a></a></span>
-<span id="cb34-8"><a></a><span class="co"># These are our predictions in computed in matrix language</span></span>
-<span id="cb34-9"><a></a>X <span class="sc">%*%</span> beta</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a></a>X <span class="ot">&lt;-</span> penguins <span class="sc">|&gt;</span></span>
+<span id="cb30-2"><a></a>  <span class="fu">select</span>(body_mass_g, bill_length_mm, bill_depth_mm) <span class="sc">|&gt;</span></span>
+<span id="cb30-3"><a></a>  <span class="fu">mutate</span>(<span class="at">intercept =</span> <span class="dv">1</span>) <span class="sc">|&gt;</span> <span class="co"># We add a column of ones for the intercept</span></span>
+<span id="cb30-4"><a></a>  <span class="fu">select</span>(intercept, <span class="fu">everything</span>()) <span class="sc">|&gt;</span></span>
+<span id="cb30-5"><a></a>  <span class="fu">as.matrix</span>()</span>
+<span id="cb30-6"><a></a>Y <span class="ot">&lt;-</span> <span class="fu">matrix</span>(penguins<span class="sc">$</span>flipper_length_mm, <span class="at">ncol =</span> <span class="dv">1</span>)</span>
+<span id="cb30-7"><a></a></span>
+<span id="cb30-8"><a></a><span class="co"># These are our predictions in computed in matrix language</span></span>
+<span id="cb30-9"><a></a>X <span class="sc">%*%</span> beta</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>           [,1]
   [1,] 190.5852
@@ -1013,8 +1010,8 @@ We also add <span class="math inline">\(\varepsilon\)</span> as the unknown erro
 [332,] 200.8218
 [333,] 197.3910</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a></a><span class="co"># They are the same as the fitted values</span></span>
-<span id="cb36-2"><a></a>peng_fit<span class="sc">$</span>fit<span class="sc">$</span>fitted.values</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a></a><span class="co"># They are the same as the fitted values</span></span>
+<span id="cb32-2"><a></a>peng_fit<span class="sc">$</span>fit<span class="sc">$</span>fitted.values</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>       1        2        3        4        5        6        7        8 
 190.5852 193.4776 186.9432 184.9096 186.5244 190.5565 199.3289 187.5144 
@@ -1112,7 +1109,7 @@ We also add <span class="math inline">\(\varepsilon\)</span> as the unknown erro
 <p>This is the classical form of a systems of linear equations where we want to know <span class="math inline">\(x\)</span> in an equation <span class="math inline">\(Ax = b\)</span>.</p>
 <p>We can solve this in R and can compare it to the coefficients</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a></a><span class="fu">t</span>(X) <span class="sc">%*%</span> X</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a></a><span class="fu">t</span>(X) <span class="sc">%*%</span> X</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>               intercept body_mass_g bill_length_mm bill_depth_mm
 intercept          333.0     1400950        14649.6       5715.90
@@ -1120,7 +1117,7 @@ body_mass_g    1400950.0  6109136250     62493450.0   23798630.00
 bill_length_mm   14649.6    62493450       654405.7     250640.99
 bill_depth_mm     5715.9    23798630       250641.0      99400.11</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a></a><span class="fu">t</span>(X) <span class="sc">%*%</span> Y</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a></a><span class="fu">t</span>(X) <span class="sc">%*%</span> Y</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>                    [,1]
 intercept          66922
@@ -1128,7 +1125,7 @@ body_mass_g    284815600
 bill_length_mm   2960705
 bill_depth_mm    1143413</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a></a><span class="fu">solve</span>(<span class="fu">t</span>(X) <span class="sc">%*%</span> X, <span class="fu">t</span>(X) <span class="sc">%*%</span> Y)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a></a><span class="fu">solve</span>(<span class="fu">t</span>(X) <span class="sc">%*%</span> X, <span class="fu">t</span>(X) <span class="sc">%*%</span> Y)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>                       [,1]
 intercept      156.78217410
@@ -1136,8 +1133,8 @@ body_mass_g      0.01096719
 bill_length_mm   0.58843506
 bill_depth_mm   -1.62201792</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a></a><span class="co"># Our original coefficients</span></span>
-<span id="cb44-2"><a></a>beta</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a></a><span class="co"># Our original coefficients</span></span>
+<span id="cb40-2"><a></a>beta</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>   (Intercept)    body_mass_g bill_length_mm  bill_depth_mm 
   156.78217410     0.01096719     0.58843506    -1.62201792 </code></pre>
@@ -1553,14 +1550,14 @@ Values of <span class="math inline">\(X\)</span>: <code>flipper_length_mm</code>
 <span class="math inline">\(\text{Pr}(7) = \frac{6}{36}\)</span></p>
 </div><div class="column" style="width:60%;">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a></a><span class="fu">tibble</span>(</span>
-<span id="cb46-2"><a></a>      <span class="at">Value =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">15</span>,</span>
-<span id="cb46-3"><a></a>      <span class="at">pmf =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">6</span>, <span class="dv">5</span>, <span class="dv">4</span>, <span class="dv">3</span>, <span class="dv">2</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>) <span class="sc">/</span> <span class="dv">36</span></span>
-<span id="cb46-4"><a></a>) <span class="sc">|&gt;</span></span>
-<span id="cb46-5"><a></a>      <span class="fu">ggplot</span>(<span class="fu">aes</span>(Value, pmf)) <span class="sc">+</span></span>
-<span id="cb46-6"><a></a>      <span class="fu">geom_line</span>() <span class="sc">+</span></span>
-<span id="cb46-7"><a></a>      <span class="fu">geom_point</span>() <span class="sc">+</span></span>
-<span id="cb46-8"><a></a>      <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">20</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a></a><span class="fu">tibble</span>(</span>
+<span id="cb42-2"><a></a>      <span class="at">Value =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">15</span>,</span>
+<span id="cb42-3"><a></a>      <span class="at">pmf =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">6</span>, <span class="dv">5</span>, <span class="dv">4</span>, <span class="dv">3</span>, <span class="dv">2</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>) <span class="sc">/</span> <span class="dv">36</span></span>
+<span id="cb42-4"><a></a>) <span class="sc">|&gt;</span></span>
+<span id="cb42-5"><a></a>      <span class="fu">ggplot</span>(<span class="fu">aes</span>(Value, pmf)) <span class="sc">+</span></span>
+<span id="cb42-6"><a></a>      <span class="fu">geom_line</span>() <span class="sc">+</span></span>
+<span id="cb42-7"><a></a>      <span class="fu">geom_point</span>() <span class="sc">+</span></span>
+<span id="cb42-8"><a></a>      <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">20</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure>
@@ -1636,10 +1633,10 @@ Values of <span class="math inline">\(X\)</span>: <code>flipper_length_mm</code>
 <div class="column" style="width:33%;">
 <p><strong>Discrete</strong></p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a></a>penguins <span class="sc">|&gt;</span></span>
-<span id="cb47-2"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(island)) <span class="sc">+</span></span>
-<span id="cb47-3"><a></a>  <span class="fu">geom_bar</span>() <span class="sc">+</span></span>
-<span id="cb47-4"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">30</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a></a>penguins <span class="sc">|&gt;</span></span>
+<span id="cb43-2"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(island)) <span class="sc">+</span></span>
+<span id="cb43-3"><a></a>  <span class="fu">geom_bar</span>() <span class="sc">+</span></span>
+<span id="cb43-4"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">30</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure>
@@ -1654,10 +1651,10 @@ Values of <span class="math inline">\(X\)</span>: <code>flipper_length_mm</code>
 <p><strong>Continuous</strong> in nature<br>
 (technically still discrete)</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a></a>penguins <span class="sc">|&gt;</span></span>
-<span id="cb48-2"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(flipper_length_mm)) <span class="sc">+</span></span>
-<span id="cb48-3"><a></a>  <span class="fu">geom_histogram</span>() <span class="sc">+</span></span>
-<span id="cb48-4"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">30</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a></a>penguins <span class="sc">|&gt;</span></span>
+<span id="cb44-2"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(flipper_length_mm)) <span class="sc">+</span></span>
+<span id="cb44-3"><a></a>  <span class="fu">geom_histogram</span>() <span class="sc">+</span></span>
+<span id="cb44-4"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">30</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure>
@@ -1668,10 +1665,10 @@ Values of <span class="math inline">\(X\)</span>: <code>flipper_length_mm</code>
 </div>
 <p>Larger bin width</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a></a>penguins <span class="sc">|&gt;</span></span>
-<span id="cb49-2"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(flipper_length_mm)) <span class="sc">+</span></span>
-<span id="cb49-3"><a></a>  <span class="fu">geom_histogram</span>(<span class="at">binwidth =</span> <span class="dv">10</span>) <span class="sc">+</span></span>
-<span id="cb49-4"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">30</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a></a>penguins <span class="sc">|&gt;</span></span>
+<span id="cb45-2"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(flipper_length_mm)) <span class="sc">+</span></span>
+<span id="cb45-3"><a></a>  <span class="fu">geom_histogram</span>(<span class="at">binwidth =</span> <span class="dv">10</span>) <span class="sc">+</span></span>
+<span id="cb45-4"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">30</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure>
@@ -1685,10 +1682,10 @@ Values of <span class="math inline">\(X\)</span>: <code>flipper_length_mm</code>
 <div class="fragment">
 <p>Smallest bin width</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb50"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a></a>penguins <span class="sc">|&gt;</span></span>
-<span id="cb50-2"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(flipper_length_mm)) <span class="sc">+</span></span>
-<span id="cb50-3"><a></a>  <span class="fu">geom_histogram</span>(<span class="at">binwidth =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
-<span id="cb50-4"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">20</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a></a>penguins <span class="sc">|&gt;</span></span>
+<span id="cb46-2"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(flipper_length_mm)) <span class="sc">+</span></span>
+<span id="cb46-3"><a></a>  <span class="fu">geom_histogram</span>(<span class="at">binwidth =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb46-4"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">20</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure>
@@ -1699,10 +1696,10 @@ Values of <span class="math inline">\(X\)</span>: <code>flipper_length_mm</code>
 </div>
 <p><strong>Density</strong> plot</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a></a>penguins <span class="sc">|&gt;</span></span>
-<span id="cb51-2"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(flipper_length_mm)) <span class="sc">+</span></span>
-<span id="cb51-3"><a></a>  <span class="fu">geom_density</span>() <span class="sc">+</span></span>
-<span id="cb51-4"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">30</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a></a>penguins <span class="sc">|&gt;</span></span>
+<span id="cb47-2"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(flipper_length_mm)) <span class="sc">+</span></span>
+<span id="cb47-3"><a></a>  <span class="fu">geom_density</span>() <span class="sc">+</span></span>
+<span id="cb47-4"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">30</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure>
@@ -1731,18 +1728,18 @@ which each delivers a <em>success</em> with probability <span class="math inline
 <h2>Organ donation example</h2>
 <p>Probability to have <em>exactly</em> 3 complications in 62 randomly selected organ donations with complication probability <span class="math inline">\(p=0.1\)</span> is</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb52"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb52-1"><a></a><span class="co"># x represents k, and size represents n</span></span>
-<span id="cb52-2"><a></a><span class="fu">dbinom</span>(<span class="at">x =</span> <span class="dv">3</span>, <span class="at">size =</span> <span class="dv">62</span>, <span class="at">prob =</span> <span class="fl">0.1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a></a><span class="co"># x represents k, and size represents n</span></span>
+<span id="cb48-2"><a></a><span class="fu">dbinom</span>(<span class="at">x =</span> <span class="dv">3</span>, <span class="at">size =</span> <span class="dv">62</span>, <span class="at">prob =</span> <span class="fl">0.1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 0.07551437</code></pre>
 </div>
 </div>
 <p>The probability to have 3 complications <em>or less</em> can be computed as</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb54"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a></a><span class="fu">dbinom</span>(<span class="dv">3</span>, <span class="dv">62</span>, <span class="fl">0.1</span>) <span class="sc">+</span></span>
-<span id="cb54-2"><a></a>  <span class="fu">dbinom</span>(<span class="dv">2</span>, <span class="dv">62</span>, <span class="fl">0.1</span>) <span class="sc">+</span></span>
-<span id="cb54-3"><a></a>  <span class="fu">dbinom</span>(<span class="dv">1</span>, <span class="dv">62</span>, <span class="fl">0.1</span>) <span class="sc">+</span></span>
-<span id="cb54-4"><a></a>  <span class="fu">dbinom</span>(<span class="dv">0</span>, <span class="dv">62</span>, <span class="fl">0.1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb50"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a></a><span class="fu">dbinom</span>(<span class="dv">3</span>, <span class="dv">62</span>, <span class="fl">0.1</span>) <span class="sc">+</span></span>
+<span id="cb50-2"><a></a>  <span class="fu">dbinom</span>(<span class="dv">2</span>, <span class="dv">62</span>, <span class="fl">0.1</span>) <span class="sc">+</span></span>
+<span id="cb50-3"><a></a>  <span class="fu">dbinom</span>(<span class="dv">1</span>, <span class="dv">62</span>, <span class="fl">0.1</span>) <span class="sc">+</span></span>
+<span id="cb50-4"><a></a>  <span class="fu">dbinom</span>(<span class="dv">0</span>, <span class="dv">62</span>, <span class="fl">0.1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 0.1209787</code></pre>
 </div>
@@ -1761,11 +1758,11 @@ which each delivers a <em>success</em> with probability <span class="math inline
 <h2>Distribution functions are vectorized!</h2>
 <p>Compute the p-value:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb56"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb56-1"><a></a><span class="fu">dbinom</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">3</span>, <span class="dv">62</span>, <span class="fl">0.1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb52"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb52-1"><a></a><span class="fu">dbinom</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">3</span>, <span class="dv">62</span>, <span class="fl">0.1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 0.001455578 0.010027317 0.033981465 0.075514366</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb58"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb58-1"><a></a><span class="fu">dbinom</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">3</span>, <span class="dv">62</span>, <span class="fl">0.1</span>) <span class="sc">|&gt;</span> <span class="fu">sum</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb54"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a></a><span class="fu">dbinom</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">3</span>, <span class="dv">62</span>, <span class="fl">0.1</span>) <span class="sc">|&gt;</span> <span class="fu">sum</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 0.1209787</code></pre>
 </div>
@@ -1773,12 +1770,12 @@ which each delivers a <em>success</em> with probability <span class="math inline
 <p>Plotting the probability mass function</p>
 <div class="cell columns column-output-location">
 <div class="column">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb60"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb60-1"><a></a><span class="fu">tibble</span>(<span class="at">k =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">62</span>) <span class="sc">|&gt;</span></span>
-<span id="cb60-2"><a></a>  <span class="fu">mutate</span>(<span class="at">probability =</span> <span class="fu">dbinom</span>(k, <span class="at">size =</span> <span class="dv">62</span>, <span class="at">prob =</span> <span class="fl">0.1</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb60-3"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(k, probability)) <span class="sc">+</span></span>
-<span id="cb60-4"><a></a>  <span class="fu">geom_col</span>() <span class="sc">+</span></span>
-<span id="cb60-5"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>) <span class="sc">+</span></span>
-<span id="cb60-6"><a></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">62</span>, <span class="dv">5</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb56"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb56-1"><a></a><span class="fu">tibble</span>(<span class="at">k =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">62</span>) <span class="sc">|&gt;</span></span>
+<span id="cb56-2"><a></a>  <span class="fu">mutate</span>(<span class="at">probability =</span> <span class="fu">dbinom</span>(k, <span class="at">size =</span> <span class="dv">62</span>, <span class="at">prob =</span> <span class="fl">0.1</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb56-3"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(k, probability)) <span class="sc">+</span></span>
+<span id="cb56-4"><a></a>  <span class="fu">geom_col</span>() <span class="sc">+</span></span>
+<span id="cb56-5"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>) <span class="sc">+</span></span>
+<span id="cb56-6"><a></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">62</span>, <span class="dv">5</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div><div class="column">
 <div class="cell-output-display">
 <div>
@@ -1812,11 +1809,11 @@ which each delivers a <em>success</em> with probability <span class="math inline
 </ul>
 <div class="cell columns column-output-location">
 <div class="column">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb61"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb61-1"><a></a>k <span class="ot">&lt;-</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">10</span></span>
-<span id="cb61-2"><a></a><span class="fu">tibble</span>(k, <span class="at">probability =</span> <span class="fu">dbinom</span>(k, <span class="at">size =</span> <span class="dv">10</span>, <span class="at">prob =</span> <span class="fl">0.5</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb61-3"><a></a>       <span class="fu">ggplot</span>(<span class="fu">aes</span>(k, probability)) <span class="sc">+</span></span>
-<span id="cb61-4"><a></a>       <span class="fu">geom_col</span>() <span class="sc">+</span></span>
-<span id="cb61-5"><a></a>       <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb57"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb57-1"><a></a>k <span class="ot">&lt;-</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">10</span></span>
+<span id="cb57-2"><a></a><span class="fu">tibble</span>(k, <span class="at">probability =</span> <span class="fu">dbinom</span>(k, <span class="at">size =</span> <span class="dv">10</span>, <span class="at">prob =</span> <span class="fl">0.5</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb57-3"><a></a>       <span class="fu">ggplot</span>(<span class="fu">aes</span>(k, probability)) <span class="sc">+</span></span>
+<span id="cb57-4"><a></a>       <span class="fu">geom_col</span>() <span class="sc">+</span></span>
+<span id="cb57-5"><a></a>       <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div><div class="column">
 <div class="cell-output-display">
 <div>
@@ -1835,11 +1832,11 @@ which each delivers a <em>success</em> with probability <span class="math inline
 </ul>
 <div class="cell columns column-output-location">
 <div class="column">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb62"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb62-1"><a></a>k <span class="ot">&lt;-</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">10</span></span>
-<span id="cb62-2"><a></a><span class="fu">tibble</span>(k, <span class="at">probability =</span> <span class="fu">pbinom</span>(k, <span class="at">size =</span> <span class="dv">10</span>, <span class="at">prob =</span> <span class="fl">0.5</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb62-3"><a></a>       <span class="fu">ggplot</span>(<span class="fu">aes</span>(k, probability)) <span class="sc">+</span></span>
-<span id="cb62-4"><a></a>       <span class="fu">geom_col</span>() <span class="sc">+</span></span>
-<span id="cb62-5"><a></a>       <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb58"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb58-1"><a></a>k <span class="ot">&lt;-</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">10</span></span>
+<span id="cb58-2"><a></a><span class="fu">tibble</span>(k, <span class="at">probability =</span> <span class="fu">pbinom</span>(k, <span class="at">size =</span> <span class="dv">10</span>, <span class="at">prob =</span> <span class="fl">0.5</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb58-3"><a></a>       <span class="fu">ggplot</span>(<span class="fu">aes</span>(k, probability)) <span class="sc">+</span></span>
+<span id="cb58-4"><a></a>       <span class="fu">geom_col</span>() <span class="sc">+</span></span>
+<span id="cb58-5"><a></a>       <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div><div class="column">
 <div class="cell-output-display">
 <div>
@@ -1859,13 +1856,13 @@ which each delivers a <em>success</em> with probability <span class="math inline
 </ul>
 <div class="cell columns column-output-location">
 <div class="column">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb63"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb63-1"><a></a>probs <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="at">by =</span> <span class="fl">0.01</span>)</span>
-<span id="cb63-2"><a></a><span class="fu">tibble</span>(<span class="at">p =</span> probs) <span class="sc">|&gt;</span></span>
-<span id="cb63-3"><a></a>  <span class="fu">mutate</span>(<span class="at">k =</span> <span class="fu">qbinom</span>(p, <span class="at">size =</span> <span class="dv">10</span>, <span class="at">prob =</span> <span class="fl">0.5</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb63-4"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(p, k)) <span class="sc">+</span></span>
-<span id="cb63-5"><a></a>  <span class="fu">geom_line</span>() <span class="sc">+</span></span>
-<span id="cb63-6"><a></a>  <span class="fu">scale_y_continuous</span>(<span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">10</span>, <span class="dv">2</span>)) <span class="sc">+</span></span>
-<span id="cb63-7"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb59"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb59-1"><a></a>probs <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="at">by =</span> <span class="fl">0.01</span>)</span>
+<span id="cb59-2"><a></a><span class="fu">tibble</span>(<span class="at">p =</span> probs) <span class="sc">|&gt;</span></span>
+<span id="cb59-3"><a></a>  <span class="fu">mutate</span>(<span class="at">k =</span> <span class="fu">qbinom</span>(p, <span class="at">size =</span> <span class="dv">10</span>, <span class="at">prob =</span> <span class="fl">0.5</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb59-4"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(p, k)) <span class="sc">+</span></span>
+<span id="cb59-5"><a></a>  <span class="fu">geom_line</span>() <span class="sc">+</span></span>
+<span id="cb59-6"><a></a>  <span class="fu">scale_y_continuous</span>(<span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">10</span>, <span class="dv">2</span>)) <span class="sc">+</span></span>
+<span id="cb59-7"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div><div class="column">
 <div class="cell-output-display">
 <div>
@@ -1886,7 +1883,7 @@ which each delivers a <em>success</em> with probability <span class="math inline
 </ul>
 <div class="cell columns column-output-location">
 <div class="column">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb64"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb64-1"><a></a><span class="fu">pbinom</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">5</span>, <span class="at">size =</span> <span class="dv">5</span>, <span class="at">prob =</span> <span class="fl">0.5</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb60"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb60-1"><a></a><span class="fu">pbinom</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">5</span>, <span class="at">size =</span> <span class="dv">5</span>, <span class="at">prob =</span> <span class="fl">0.5</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div><div class="column">
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 0.03125 0.18750 0.50000 0.81250 0.96875 1.00000</code></pre>
@@ -1894,8 +1891,8 @@ which each delivers a <em>success</em> with probability <span class="math inline
 </div></div>
 <div class="cell columns column-output-location">
 <div class="column">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb66"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb66-1"><a></a><span class="co"># Next comes its derivative (add 0 before)</span></span>
-<span id="cb66-2"><a></a><span class="fu">diff</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="fu">pbinom</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">5</span>, <span class="at">size =</span> <span class="dv">5</span>, <span class="at">prob =</span> <span class="fl">0.5</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb62"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb62-1"><a></a><span class="co"># Next comes its derivative (add 0 before)</span></span>
+<span id="cb62-2"><a></a><span class="fu">diff</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="fu">pbinom</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">5</span>, <span class="at">size =</span> <span class="dv">5</span>, <span class="at">prob =</span> <span class="fl">0.5</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div><div class="column">
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 0.03125 0.15625 0.31250 0.31250 0.15625 0.03125</code></pre>
@@ -1904,7 +1901,7 @@ which each delivers a <em>success</em> with probability <span class="math inline
 <div class="fragment">
 <div class="cell columns column-output-location">
 <div class="column">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb68"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb68-1"><a></a><span class="fu">dbinom</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">5</span>, <span class="at">size =</span> <span class="dv">5</span>, <span class="at">prob =</span> <span class="fl">0.5</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb64"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb64-1"><a></a><span class="fu">dbinom</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">5</span>, <span class="at">size =</span> <span class="dv">5</span>, <span class="at">prob =</span> <span class="fl">0.5</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div><div class="column">
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 0.03125 0.15625 0.31250 0.31250 0.15625 0.03125</code></pre>
@@ -1912,8 +1909,8 @@ which each delivers a <em>success</em> with probability <span class="math inline
 </div></div>
 <div class="cell columns column-output-location">
 <div class="column">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb70"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb70-1"><a></a><span class="co"># Next comes its antiderivative</span></span>
-<span id="cb70-2"><a></a><span class="fu">cumsum</span>(<span class="fu">dbinom</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">5</span>, <span class="at">size =</span> <span class="dv">5</span>, <span class="at">prob =</span> <span class="fl">0.5</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb66"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb66-1"><a></a><span class="co"># Next comes its antiderivative</span></span>
+<span id="cb66-2"><a></a><span class="fu">cumsum</span>(<span class="fu">dbinom</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">5</span>, <span class="at">size =</span> <span class="dv">5</span>, <span class="at">prob =</span> <span class="fl">0.5</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div><div class="column">
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 0.03125 0.18750 0.50000 0.81250 0.96875 1.00000</code></pre>
@@ -1929,36 +1926,36 @@ which each delivers a <em>success</em> with probability <span class="math inline
 </ul>
 <div class="cell columns column-output-location">
 <div class="column">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb72"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb72-1"><a></a>probs <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="at">by =</span> <span class="fl">0.01</span>)</span>
-<span id="cb72-2"><a></a>k <span class="ot">&lt;-</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">10</span></span>
-<span id="cb72-3"><a></a>q <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">p =</span> probs) <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">k =</span> <span class="fu">qbinom</span>(p, <span class="at">size =</span> <span class="dv">10</span>, <span class="at">prob =</span> <span class="fl">0.5</span>))</span>
-<span id="cb72-4"><a></a>p <span class="ot">&lt;-</span> <span class="fu">tibble</span>(k) <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">p =</span> <span class="fu">pbinom</span>(k, <span class="at">size =</span> <span class="dv">10</span>, <span class="at">prob =</span> <span class="fl">0.5</span>))</span>
-<span id="cb72-5"><a></a>q_plot <span class="ot">&lt;-</span> q <span class="sc">|&gt;</span></span>
-<span id="cb72-6"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(p, k)) <span class="sc">+</span></span>
-<span id="cb72-7"><a></a>  <span class="fu">geom_line</span>() <span class="sc">+</span></span>
-<span id="cb72-8"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>) <span class="sc">+</span></span>
-<span id="cb72-9"><a></a>  <span class="fu">scale_y_continuous</span>(<span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">10</span>, <span class="dv">2</span>)) <span class="sc">+</span></span>
-<span id="cb72-10"><a></a>  <span class="fu">ggtitle</span>(<span class="st">"qbinom"</span>)</span>
-<span id="cb72-11"><a></a>qinv_plot <span class="ot">&lt;-</span> q <span class="sc">|&gt;</span></span>
-<span id="cb72-12"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(k, p)) <span class="sc">+</span></span>
-<span id="cb72-13"><a></a>  <span class="fu">geom_line</span>() <span class="sc">+</span></span>
-<span id="cb72-14"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>) <span class="sc">+</span></span>
-<span id="cb72-15"><a></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">10</span>, <span class="dv">2</span>)) <span class="sc">+</span></span>
-<span id="cb72-16"><a></a>  <span class="fu">ggtitle</span>(<span class="st">"qbinom inverse"</span>)</span>
-<span id="cb72-17"><a></a>p_plot <span class="ot">&lt;-</span> p <span class="sc">|&gt;</span></span>
-<span id="cb72-18"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(k, p)) <span class="sc">+</span></span>
-<span id="cb72-19"><a></a>  <span class="fu">geom_col</span>() <span class="sc">+</span></span>
-<span id="cb72-20"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>) <span class="sc">+</span></span>
-<span id="cb72-21"><a></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">10</span>, <span class="dv">2</span>)) <span class="sc">+</span></span>
-<span id="cb72-22"><a></a>  <span class="fu">ggtitle</span>(<span class="st">"pbinom"</span>)</span>
-<span id="cb72-23"><a></a>pinv_plot <span class="ot">&lt;-</span> p <span class="sc">|&gt;</span></span>
-<span id="cb72-24"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(p, k)) <span class="sc">+</span></span>
-<span id="cb72-25"><a></a>  <span class="fu">geom_col</span>(<span class="at">orientation =</span> <span class="st">"y"</span>) <span class="sc">+</span></span>
-<span id="cb72-26"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>) <span class="sc">+</span></span>
-<span id="cb72-27"><a></a>  <span class="fu">scale_y_continuous</span>(<span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">10</span>, <span class="dv">2</span>)) <span class="sc">+</span></span>
-<span id="cb72-28"><a></a>  <span class="fu">ggtitle</span>(<span class="st">"pbinom inverse"</span>)</span>
-<span id="cb72-29"><a></a><span class="fu">library</span>(patchwork)</span>
-<span id="cb72-30"><a></a>(q_plot <span class="sc">|</span> p_plot) <span class="sc">/</span> (pinv_plot <span class="sc">|</span> qinv_plot)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb68"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb68-1"><a></a>probs <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="at">by =</span> <span class="fl">0.01</span>)</span>
+<span id="cb68-2"><a></a>k <span class="ot">&lt;-</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">10</span></span>
+<span id="cb68-3"><a></a>q <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">p =</span> probs) <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">k =</span> <span class="fu">qbinom</span>(p, <span class="at">size =</span> <span class="dv">10</span>, <span class="at">prob =</span> <span class="fl">0.5</span>))</span>
+<span id="cb68-4"><a></a>p <span class="ot">&lt;-</span> <span class="fu">tibble</span>(k) <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">p =</span> <span class="fu">pbinom</span>(k, <span class="at">size =</span> <span class="dv">10</span>, <span class="at">prob =</span> <span class="fl">0.5</span>))</span>
+<span id="cb68-5"><a></a>q_plot <span class="ot">&lt;-</span> q <span class="sc">|&gt;</span></span>
+<span id="cb68-6"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(p, k)) <span class="sc">+</span></span>
+<span id="cb68-7"><a></a>  <span class="fu">geom_line</span>() <span class="sc">+</span></span>
+<span id="cb68-8"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>) <span class="sc">+</span></span>
+<span id="cb68-9"><a></a>  <span class="fu">scale_y_continuous</span>(<span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">10</span>, <span class="dv">2</span>)) <span class="sc">+</span></span>
+<span id="cb68-10"><a></a>  <span class="fu">ggtitle</span>(<span class="st">"qbinom"</span>)</span>
+<span id="cb68-11"><a></a>qinv_plot <span class="ot">&lt;-</span> q <span class="sc">|&gt;</span></span>
+<span id="cb68-12"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(k, p)) <span class="sc">+</span></span>
+<span id="cb68-13"><a></a>  <span class="fu">geom_line</span>() <span class="sc">+</span></span>
+<span id="cb68-14"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>) <span class="sc">+</span></span>
+<span id="cb68-15"><a></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">10</span>, <span class="dv">2</span>)) <span class="sc">+</span></span>
+<span id="cb68-16"><a></a>  <span class="fu">ggtitle</span>(<span class="st">"qbinom inverse"</span>)</span>
+<span id="cb68-17"><a></a>p_plot <span class="ot">&lt;-</span> p <span class="sc">|&gt;</span></span>
+<span id="cb68-18"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(k, p)) <span class="sc">+</span></span>
+<span id="cb68-19"><a></a>  <span class="fu">geom_col</span>() <span class="sc">+</span></span>
+<span id="cb68-20"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>) <span class="sc">+</span></span>
+<span id="cb68-21"><a></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">10</span>, <span class="dv">2</span>)) <span class="sc">+</span></span>
+<span id="cb68-22"><a></a>  <span class="fu">ggtitle</span>(<span class="st">"pbinom"</span>)</span>
+<span id="cb68-23"><a></a>pinv_plot <span class="ot">&lt;-</span> p <span class="sc">|&gt;</span></span>
+<span id="cb68-24"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(p, k)) <span class="sc">+</span></span>
+<span id="cb68-25"><a></a>  <span class="fu">geom_col</span>(<span class="at">orientation =</span> <span class="st">"y"</span>) <span class="sc">+</span></span>
+<span id="cb68-26"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>) <span class="sc">+</span></span>
+<span id="cb68-27"><a></a>  <span class="fu">scale_y_continuous</span>(<span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">10</span>, <span class="dv">2</span>)) <span class="sc">+</span></span>
+<span id="cb68-28"><a></a>  <span class="fu">ggtitle</span>(<span class="st">"pbinom inverse"</span>)</span>
+<span id="cb68-29"><a></a><span class="fu">library</span>(patchwork)</span>
+<span id="cb68-30"><a></a>(q_plot <span class="sc">|</span> p_plot) <span class="sc">/</span> (pinv_plot <span class="sc">|</span> qinv_plot)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div><div class="column">
 <div class="cell-output-display">
 <div>
@@ -1975,10 +1972,10 @@ which each delivers a <em>success</em> with probability <span class="math inline
 <li>Random binomial numbers are drawn with <code>rbinom</code></li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb73"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb73-1"><a></a><span class="co"># 10 random binomial numbers for 62 trials with success probability 0.1</span></span>
-<span id="cb73-2"><a></a><span class="fu">rbinom</span>(<span class="dv">10</span>, <span class="at">size =</span> <span class="dv">62</span>, <span class="at">prob =</span> <span class="fl">0.1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb69"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb69-1"><a></a><span class="co"># 10 random binomial numbers for 62 trials with success probability 0.1</span></span>
+<span id="cb69-2"><a></a><span class="fu">rbinom</span>(<span class="dv">10</span>, <span class="at">size =</span> <span class="dv">62</span>, <span class="at">prob =</span> <span class="fl">0.1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code> [1]  5  7  6  6  8  9  4  9 11  5</code></pre>
+<pre><code> [1]  3  3  9  5  3  5 10 10  2  7</code></pre>
 </div>
 </div>
 <ul>
@@ -1989,18 +1986,18 @@ which each delivers a <em>success</em> with probability <span class="math inline
 </ul></li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb75"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb75-1"><a></a><span class="fu">set.seed</span>(<span class="dv">2022</span>)</span>
-<span id="cb75-2"><a></a>s <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(<span class="dv">100000</span>, <span class="at">size =</span> <span class="dv">62</span>, <span class="at">prob =</span> <span class="fl">0.1</span>)</span>
-<span id="cb75-3"><a></a><span class="fu">sum</span>(s <span class="sc">&lt;=</span> <span class="dv">3</span>) <span class="sc">/</span> <span class="dv">100000</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb71"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb71-1"><a></a><span class="fu">set.seed</span>(<span class="dv">2022</span>)</span>
+<span id="cb71-2"><a></a>s <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(<span class="dv">100000</span>, <span class="at">size =</span> <span class="dv">62</span>, <span class="at">prob =</span> <span class="fl">0.1</span>)</span>
+<span id="cb71-3"><a></a><span class="fu">sum</span>(s <span class="sc">&lt;=</span> <span class="dv">3</span>) <span class="sc">/</span> <span class="dv">100000</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 0.12038</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb77"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb77-1"><a></a><span class="co"># Two other samples</span></span>
-<span id="cb77-2"><a></a><span class="fu">sum</span>(<span class="fu">rbinom</span>(<span class="dv">100000</span>, <span class="at">size =</span> <span class="dv">62</span>, <span class="at">prob =</span> <span class="fl">0.1</span>) <span class="sc">&lt;=</span> <span class="dv">3</span>) <span class="sc">/</span> <span class="dv">100000</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb73"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb73-1"><a></a><span class="co"># Two other samples</span></span>
+<span id="cb73-2"><a></a><span class="fu">sum</span>(<span class="fu">rbinom</span>(<span class="dv">100000</span>, <span class="at">size =</span> <span class="dv">62</span>, <span class="at">prob =</span> <span class="fl">0.1</span>) <span class="sc">&lt;=</span> <span class="dv">3</span>) <span class="sc">/</span> <span class="dv">100000</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 0.11918</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb79"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb79-1"><a></a><span class="fu">sum</span>(<span class="fu">rbinom</span>(<span class="dv">100000</span>, <span class="at">size =</span> <span class="dv">62</span>, <span class="at">prob =</span> <span class="fl">0.1</span>) <span class="sc">&lt;=</span> <span class="dv">3</span>) <span class="sc">/</span> <span class="dv">100000</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb75"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb75-1"><a></a><span class="fu">sum</span>(<span class="fu">rbinom</span>(<span class="dv">100000</span>, <span class="at">size =</span> <span class="dv">62</span>, <span class="at">prob =</span> <span class="fl">0.1</span>) <span class="sc">&lt;=</span> <span class="dv">3</span>) <span class="sc">/</span> <span class="dv">100000</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 0.12034</code></pre>
 </div>
@@ -2017,12 +2014,12 @@ which each delivers a <em>success</em> with probability <span class="math inline
 <li>What is the distribution of the answer?</li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb81"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb81-1"><a></a>eu <span class="ot">&lt;-</span> ess <span class="sc">|&gt;</span></span>
-<span id="cb81-2"><a></a>  <span class="fu">select</span>(euftf) <span class="sc">|&gt;</span></span>
-<span id="cb81-3"><a></a>  <span class="fu">drop_na</span>() <span class="sc">|&gt;</span></span>
-<span id="cb81-4"><a></a>  <span class="fu">count</span>(euftf) <span class="sc">|&gt;</span></span>
-<span id="cb81-5"><a></a>  <span class="fu">mutate</span>(<span class="at">prob =</span> n <span class="sc">/</span> <span class="fu">sum</span>(n))</span>
-<span id="cb81-6"><a></a>eu</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb77"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb77-1"><a></a>eu <span class="ot">&lt;-</span> ess <span class="sc">|&gt;</span></span>
+<span id="cb77-2"><a></a>  <span class="fu">select</span>(euftf) <span class="sc">|&gt;</span></span>
+<span id="cb77-3"><a></a>  <span class="fu">drop_na</span>() <span class="sc">|&gt;</span></span>
+<span id="cb77-4"><a></a>  <span class="fu">count</span>(euftf) <span class="sc">|&gt;</span></span>
+<span id="cb77-5"><a></a>  <span class="fu">mutate</span>(<span class="at">prob =</span> n <span class="sc">/</span> <span class="fu">sum</span>(n))</span>
+<span id="cb77-6"><a></a>eu</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 11 × 3
    euftf     n   prob
@@ -2043,18 +2040,18 @@ which each delivers a <em>success</em> with probability <span class="math inline
 </div><div class="column" style="width:60%;">
 <p>Mass function and distribution function</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb83"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb83-1"><a></a>eu_mass <span class="ot">&lt;-</span> eu <span class="sc">|&gt;</span></span>
-<span id="cb83-2"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(euftf, prob)) <span class="sc">+</span></span>
-<span id="cb83-3"><a></a>  <span class="fu">geom_col</span>() <span class="sc">+</span></span>
-<span id="cb83-4"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>) <span class="sc">+</span></span>
-<span id="cb83-5"><a></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">10</span>, <span class="dv">2</span>))</span>
-<span id="cb83-6"><a></a>eu_distr <span class="ot">&lt;-</span> eu <span class="sc">|&gt;</span></span>
-<span id="cb83-7"><a></a>  <span class="fu">mutate</span>(<span class="at">cumprob =</span> <span class="fu">cumsum</span>(prob)) <span class="sc">|&gt;</span></span>
-<span id="cb83-8"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(euftf, cumprob)) <span class="sc">+</span></span>
-<span id="cb83-9"><a></a>  <span class="fu">geom_col</span>() <span class="sc">+</span></span>
-<span id="cb83-10"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>) <span class="sc">+</span></span>
-<span id="cb83-11"><a></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">10</span>, <span class="dv">2</span>))</span>
-<span id="cb83-12"><a></a>eu_mass <span class="sc">|</span> eu_distr</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb79"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb79-1"><a></a>eu_mass <span class="ot">&lt;-</span> eu <span class="sc">|&gt;</span></span>
+<span id="cb79-2"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(euftf, prob)) <span class="sc">+</span></span>
+<span id="cb79-3"><a></a>  <span class="fu">geom_col</span>() <span class="sc">+</span></span>
+<span id="cb79-4"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>) <span class="sc">+</span></span>
+<span id="cb79-5"><a></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">10</span>, <span class="dv">2</span>))</span>
+<span id="cb79-6"><a></a>eu_distr <span class="ot">&lt;-</span> eu <span class="sc">|&gt;</span></span>
+<span id="cb79-7"><a></a>  <span class="fu">mutate</span>(<span class="at">cumprob =</span> <span class="fu">cumsum</span>(prob)) <span class="sc">|&gt;</span></span>
+<span id="cb79-8"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(euftf, cumprob)) <span class="sc">+</span></span>
+<span id="cb79-9"><a></a>  <span class="fu">geom_col</span>() <span class="sc">+</span></span>
+<span id="cb79-10"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>) <span class="sc">+</span></span>
+<span id="cb79-11"><a></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">10</span>, <span class="dv">2</span>))</span>
+<span id="cb79-12"><a></a>eu_mass <span class="sc">|</span> eu_distr</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure>
@@ -2074,10 +2071,10 @@ which each delivers a <em>success</em> with probability <span class="math inline
 <em>Random Variable:</em> Number of HEADS.</p>
 <p><span style="color:blue;"><strong>Binomial</strong> distribution function</span></p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb84"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb84-1"><a></a><span class="fu">ggplot</span>() <span class="sc">+</span></span>
-<span id="cb84-2"><a></a>  <span class="fu">geom_function</span>(<span class="at">fun =</span> pbinom, <span class="at">args =</span> <span class="fu">list</span>(<span class="at">size =</span> <span class="dv">20</span>, <span class="at">prob =</span> <span class="fl">0.4</span>)) <span class="sc">+</span></span>
-<span id="cb84-3"><a></a>  <span class="fu">xlim</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">20</span>)) <span class="sc">+</span></span>
-<span id="cb84-4"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb80"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb80-1"><a></a><span class="fu">ggplot</span>() <span class="sc">+</span></span>
+<span id="cb80-2"><a></a>  <span class="fu">geom_function</span>(<span class="at">fun =</span> pbinom, <span class="at">args =</span> <span class="fu">list</span>(<span class="at">size =</span> <span class="dv">20</span>, <span class="at">prob =</span> <span class="fl">0.4</span>)) <span class="sc">+</span></span>
+<span id="cb80-3"><a></a>  <span class="fu">xlim</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">20</span>)) <span class="sc">+</span></span>
+<span id="cb80-4"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure>
@@ -2092,10 +2089,10 @@ which each delivers a <em>success</em> with probability <span class="math inline
 <em>Random Variable:</em> The marking on the ruler in meters (number from 0 to 1).</p>
 <p><span style="color:blue;"><em>Uniform</em> distribution function</span></p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb85"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb85-1"><a></a><span class="fu">ggplot</span>() <span class="sc">+</span></span>
-<span id="cb85-2"><a></a>  <span class="fu">geom_function</span>(<span class="at">fun =</span> punif) <span class="sc">+</span></span>
-<span id="cb85-3"><a></a>  <span class="fu">xlim</span>(<span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.5</span>, <span class="fl">1.5</span>)) <span class="sc">+</span></span>
-<span id="cb85-4"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb81"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb81-1"><a></a><span class="fu">ggplot</span>() <span class="sc">+</span></span>
+<span id="cb81-2"><a></a>  <span class="fu">geom_function</span>(<span class="at">fun =</span> punif) <span class="sc">+</span></span>
+<span id="cb81-3"><a></a>  <span class="fu">xlim</span>(<span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.5</span>, <span class="fl">1.5</span>)) <span class="sc">+</span></span>
+<span id="cb81-4"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure>
@@ -2117,10 +2114,10 @@ which each delivers a <em>success</em> with probability <span class="math inline
 <em>Random Variable:</em> Number of HEADS.</p>
 <p><span style="color:blue;"><strong>Binomial</strong> density function</span></p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb86"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb86-1"><a></a><span class="fu">ggplot</span>() <span class="sc">+</span></span>
-<span id="cb86-2"><a></a>  <span class="fu">geom_function</span>(<span class="at">fun =</span> dbinom, <span class="at">args =</span> <span class="fu">list</span>(<span class="at">size =</span> <span class="dv">20</span>, <span class="at">prob =</span> <span class="fl">0.4</span>)) <span class="sc">+</span></span>
-<span id="cb86-3"><a></a>  <span class="fu">xlim</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">20</span>)) <span class="sc">+</span></span>
-<span id="cb86-4"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb82"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb82-1"><a></a><span class="fu">ggplot</span>() <span class="sc">+</span></span>
+<span id="cb82-2"><a></a>  <span class="fu">geom_function</span>(<span class="at">fun =</span> dbinom, <span class="at">args =</span> <span class="fu">list</span>(<span class="at">size =</span> <span class="dv">20</span>, <span class="at">prob =</span> <span class="fl">0.4</span>)) <span class="sc">+</span></span>
+<span id="cb82-3"><a></a>  <span class="fu">xlim</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">20</span>)) <span class="sc">+</span></span>
+<span id="cb82-4"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure>
@@ -2135,10 +2132,10 @@ which each delivers a <em>success</em> with probability <span class="math inline
 <em>Random Variable:</em> The marking on the ruler in meters (number from 0 to 1).</p>
 <p><span style="color:blue;"><em>Uniform</em> density function</span></p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb87"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb87-1"><a></a><span class="fu">ggplot</span>() <span class="sc">+</span></span>
-<span id="cb87-2"><a></a>  <span class="fu">geom_function</span>(<span class="at">fun =</span> dunif) <span class="sc">+</span></span>
-<span id="cb87-3"><a></a>  <span class="fu">xlim</span>(<span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.5</span>, <span class="fl">1.5</span>)) <span class="sc">+</span></span>
-<span id="cb87-4"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb83"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb83-1"><a></a><span class="fu">ggplot</span>() <span class="sc">+</span></span>
+<span id="cb83-2"><a></a>  <span class="fu">geom_function</span>(<span class="at">fun =</span> dunif) <span class="sc">+</span></span>
+<span id="cb83-3"><a></a>  <span class="fu">xlim</span>(<span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.5</span>, <span class="fl">1.5</span>)) <span class="sc">+</span></span>
+<span id="cb83-4"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure>
@@ -2176,15 +2173,15 @@ which each delivers a <em>success</em> with probability <span class="math inline
 <div class="column" style="width:48%;">
 <p>Empirical and theoretical distribution function</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb88"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb88-1"><a></a>unif <span class="ot">&lt;-</span> <span class="fu">runif</span>(<span class="dv">50</span>)</span>
-<span id="cb88-2"><a></a>unif_cdf <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">x =</span> unif) <span class="sc">%&gt;%</span></span>
-<span id="cb88-3"><a></a>  <span class="fu">arrange</span>(x) <span class="sc">%&gt;%</span> <span class="co"># We sort the data by size</span></span>
-<span id="cb88-4"><a></a>  <span class="fu">mutate</span>(<span class="at">cdf =</span> (<span class="dv">1</span><span class="sc">:</span><span class="fu">length</span>(unif)) <span class="sc">/</span> <span class="fu">length</span>(unif)) <span class="co"># cumulative probabilities</span></span>
-<span id="cb88-5"><a></a>unif_cdf <span class="sc">|&gt;</span></span>
-<span id="cb88-6"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(x, <span class="at">y =</span> cdf)) <span class="sc">+</span></span>
-<span id="cb88-7"><a></a>  <span class="fu">geom_step</span>() <span class="sc">+</span></span>
-<span id="cb88-8"><a></a>  <span class="fu">geom_function</span>(<span class="at">fun =</span> punif, <span class="at">color =</span> <span class="st">"red"</span>) <span class="sc">+</span></span>
-<span id="cb88-9"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb84"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb84-1"><a></a>unif <span class="ot">&lt;-</span> <span class="fu">runif</span>(<span class="dv">50</span>)</span>
+<span id="cb84-2"><a></a>unif_cdf <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">x =</span> unif) <span class="sc">%&gt;%</span></span>
+<span id="cb84-3"><a></a>  <span class="fu">arrange</span>(x) <span class="sc">%&gt;%</span> <span class="co"># We sort the data by size</span></span>
+<span id="cb84-4"><a></a>  <span class="fu">mutate</span>(<span class="at">cdf =</span> (<span class="dv">1</span><span class="sc">:</span><span class="fu">length</span>(unif)) <span class="sc">/</span> <span class="fu">length</span>(unif)) <span class="co"># cumulative probabilities</span></span>
+<span id="cb84-5"><a></a>unif_cdf <span class="sc">|&gt;</span></span>
+<span id="cb84-6"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(x, <span class="at">y =</span> cdf)) <span class="sc">+</span></span>
+<span id="cb84-7"><a></a>  <span class="fu">geom_step</span>() <span class="sc">+</span></span>
+<span id="cb84-8"><a></a>  <span class="fu">geom_function</span>(<span class="at">fun =</span> punif, <span class="at">color =</span> <span class="st">"red"</span>) <span class="sc">+</span></span>
+<span id="cb84-9"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure>
@@ -2196,10 +2193,10 @@ which each delivers a <em>success</em> with probability <span class="math inline
 </div><div class="column" style="width:48%;">
 <p>Empirical pmf approached with a histogram with small binwidth.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb89"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb89-1"><a></a>unif_cdf <span class="sc">|&gt;</span></span>
-<span id="cb89-2"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(x)) <span class="sc">+</span></span>
-<span id="cb89-3"><a></a>  <span class="fu">geom_histogram</span>(<span class="at">binwidth =</span> <span class="fl">0.005</span>) <span class="sc">+</span></span>
-<span id="cb89-4"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb85"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb85-1"><a></a>unif_cdf <span class="sc">|&gt;</span></span>
+<span id="cb85-2"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(x)) <span class="sc">+</span></span>
+<span id="cb85-3"><a></a>  <span class="fu">geom_histogram</span>(<span class="at">binwidth =</span> <span class="fl">0.005</span>) <span class="sc">+</span></span>
+<span id="cb85-4"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure>
@@ -2217,16 +2214,16 @@ which each delivers a <em>success</em> with probability <span class="math inline
 <div class="column" style="width:48%;">
 <p>Empirical and theoretical distribution function</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb90"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb90-1"><a></a>normal <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(<span class="dv">50</span>)</span>
-<span id="cb90-2"><a></a>normal_cdf <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">x =</span> normal) <span class="sc">%&gt;%</span></span>
-<span id="cb90-3"><a></a>  <span class="fu">arrange</span>(x) <span class="sc">%&gt;%</span> <span class="co"># We sort the data by size</span></span>
-<span id="cb90-4"><a></a>  <span class="fu">mutate</span>(<span class="at">cdf =</span> (<span class="dv">1</span><span class="sc">:</span><span class="fu">length</span>(normal)) <span class="sc">/</span> <span class="fu">length</span>(normal)) <span class="co"># cumulative probabilities</span></span>
-<span id="cb90-5"><a></a>normal_cdf <span class="sc">|&gt;</span></span>
-<span id="cb90-6"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(x, <span class="at">y =</span> cdf)) <span class="sc">+</span></span>
-<span id="cb90-7"><a></a>  <span class="fu">geom_step</span>() <span class="sc">+</span></span>
-<span id="cb90-8"><a></a>  <span class="fu">geom_function</span>(<span class="at">fun =</span> pnorm, <span class="at">color =</span> <span class="st">"red"</span>) <span class="sc">+</span></span>
-<span id="cb90-9"><a></a>  <span class="fu">xlim</span>(<span class="fu">c</span>(<span class="sc">-</span><span class="dv">3</span>, <span class="dv">3</span>)) <span class="sc">+</span></span>
-<span id="cb90-10"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb86"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb86-1"><a></a>normal <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(<span class="dv">50</span>)</span>
+<span id="cb86-2"><a></a>normal_cdf <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">x =</span> normal) <span class="sc">%&gt;%</span></span>
+<span id="cb86-3"><a></a>  <span class="fu">arrange</span>(x) <span class="sc">%&gt;%</span> <span class="co"># We sort the data by size</span></span>
+<span id="cb86-4"><a></a>  <span class="fu">mutate</span>(<span class="at">cdf =</span> (<span class="dv">1</span><span class="sc">:</span><span class="fu">length</span>(normal)) <span class="sc">/</span> <span class="fu">length</span>(normal)) <span class="co"># cumulative probabilities</span></span>
+<span id="cb86-5"><a></a>normal_cdf <span class="sc">|&gt;</span></span>
+<span id="cb86-6"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(x, <span class="at">y =</span> cdf)) <span class="sc">+</span></span>
+<span id="cb86-7"><a></a>  <span class="fu">geom_step</span>() <span class="sc">+</span></span>
+<span id="cb86-8"><a></a>  <span class="fu">geom_function</span>(<span class="at">fun =</span> pnorm, <span class="at">color =</span> <span class="st">"red"</span>) <span class="sc">+</span></span>
+<span id="cb86-9"><a></a>  <span class="fu">xlim</span>(<span class="fu">c</span>(<span class="sc">-</span><span class="dv">3</span>, <span class="dv">3</span>)) <span class="sc">+</span></span>
+<span id="cb86-10"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure>
@@ -2238,10 +2235,10 @@ which each delivers a <em>success</em> with probability <span class="math inline
 </div><div class="column" style="width:48%;">
 <p>Empirical pmf approached with a histogram with small binwidth.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb91"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb91-1"><a></a>normal_cdf <span class="sc">|&gt;</span></span>
-<span id="cb91-2"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(x)) <span class="sc">+</span></span>
-<span id="cb91-3"><a></a>  <span class="fu">geom_histogram</span>(<span class="at">binwidth =</span> <span class="fl">0.005</span>) <span class="sc">+</span></span>
-<span id="cb91-4"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb87"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb87-1"><a></a>normal_cdf <span class="sc">|&gt;</span></span>
+<span id="cb87-2"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(x)) <span class="sc">+</span></span>
+<span id="cb87-3"><a></a>  <span class="fu">geom_histogram</span>(<span class="at">binwidth =</span> <span class="fl">0.005</span>) <span class="sc">+</span></span>
+<span id="cb87-4"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure>
@@ -2259,16 +2256,16 @@ which each delivers a <em>success</em> with probability <span class="math inline
 <div class="columns">
 <div class="column" style="width:48%;">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb92"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb92-1"><a></a>normal <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(<span class="dv">5000</span>)</span>
-<span id="cb92-2"><a></a>normal_cdf <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">x =</span> normal) <span class="sc">%&gt;%</span></span>
-<span id="cb92-3"><a></a>  <span class="fu">arrange</span>(x) <span class="sc">%&gt;%</span> <span class="co"># We sort the data by size</span></span>
-<span id="cb92-4"><a></a>  <span class="fu">mutate</span>(<span class="at">cdf =</span> (<span class="dv">1</span><span class="sc">:</span><span class="fu">length</span>(normal)) <span class="sc">/</span> <span class="fu">length</span>(normal)) <span class="co"># cumulative probabilities</span></span>
-<span id="cb92-5"><a></a>normal_cdf <span class="sc">|&gt;</span></span>
-<span id="cb92-6"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(x, <span class="at">y =</span> cdf)) <span class="sc">+</span></span>
-<span id="cb92-7"><a></a>  <span class="fu">geom_step</span>() <span class="sc">+</span></span>
-<span id="cb92-8"><a></a>  <span class="fu">geom_function</span>(<span class="at">fun =</span> pnorm, <span class="at">color =</span> <span class="st">"red"</span>) <span class="sc">+</span></span>
-<span id="cb92-9"><a></a>  <span class="fu">xlim</span>(<span class="fu">c</span>(<span class="sc">-</span><span class="dv">4</span>, <span class="dv">4</span>)) <span class="sc">+</span></span>
-<span id="cb92-10"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb88"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb88-1"><a></a>normal <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(<span class="dv">5000</span>)</span>
+<span id="cb88-2"><a></a>normal_cdf <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">x =</span> normal) <span class="sc">%&gt;%</span></span>
+<span id="cb88-3"><a></a>  <span class="fu">arrange</span>(x) <span class="sc">%&gt;%</span> <span class="co"># We sort the data by size</span></span>
+<span id="cb88-4"><a></a>  <span class="fu">mutate</span>(<span class="at">cdf =</span> (<span class="dv">1</span><span class="sc">:</span><span class="fu">length</span>(normal)) <span class="sc">/</span> <span class="fu">length</span>(normal)) <span class="co"># cumulative probabilities</span></span>
+<span id="cb88-5"><a></a>normal_cdf <span class="sc">|&gt;</span></span>
+<span id="cb88-6"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(x, <span class="at">y =</span> cdf)) <span class="sc">+</span></span>
+<span id="cb88-7"><a></a>  <span class="fu">geom_step</span>() <span class="sc">+</span></span>
+<span id="cb88-8"><a></a>  <span class="fu">geom_function</span>(<span class="at">fun =</span> pnorm, <span class="at">color =</span> <span class="st">"red"</span>) <span class="sc">+</span></span>
+<span id="cb88-9"><a></a>  <span class="fu">xlim</span>(<span class="fu">c</span>(<span class="sc">-</span><span class="dv">4</span>, <span class="dv">4</span>)) <span class="sc">+</span></span>
+<span id="cb88-10"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure>
@@ -2279,10 +2276,10 @@ which each delivers a <em>success</em> with probability <span class="math inline
 </div>
 </div><div class="column" style="width:48%;">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb93"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb93-1"><a></a>normal_cdf <span class="sc">|&gt;</span></span>
-<span id="cb93-2"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(x)) <span class="sc">+</span></span>
-<span id="cb93-3"><a></a>  <span class="fu">geom_histogram</span>(<span class="at">binwidth =</span> <span class="fl">0.01</span>) <span class="sc">+</span></span>
-<span id="cb93-4"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb89"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb89-1"><a></a>normal_cdf <span class="sc">|&gt;</span></span>
+<span id="cb89-2"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(x)) <span class="sc">+</span></span>
+<span id="cb89-3"><a></a>  <span class="fu">geom_histogram</span>(<span class="at">binwidth =</span> <span class="fl">0.01</span>) <span class="sc">+</span></span>
+<span id="cb89-4"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div>
 <figure>
@@ -2321,24 +2318,24 @@ Instead of the probability that $X$ takes a specific value $a$, we are intereste
 <section id="normal-distribution-in-r" class="slide level2">
 <h2>Normal distribution in R</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb94"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb94-1"><a></a><span class="fu">tibble</span>(<span class="at">x =</span> <span class="fu">rnorm</span>(<span class="dv">1000</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb94-2"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(x)) <span class="sc">+</span></span>
-<span id="cb94-3"><a></a>  <span class="fu">geom_histogram</span>(<span class="fu">aes</span>(<span class="at">y =</span> ..density..), <span class="at">binwidth =</span> <span class="fl">0.1</span>) <span class="sc">+</span></span>
-<span id="cb94-4"><a></a>  <span class="fu">geom_density</span>() <span class="sc">+</span></span>
-<span id="cb94-5"><a></a>  <span class="fu">geom_function</span>(<span class="at">fun =</span> dnorm, <span class="at">color =</span> <span class="st">"red"</span>) <span class="sc">+</span></span>
-<span id="cb94-6"><a></a>  <span class="fu">xlim</span>(<span class="fu">c</span>(<span class="sc">-</span><span class="dv">5</span>, <span class="dv">5</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb90"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb90-1"><a></a><span class="fu">tibble</span>(<span class="at">x =</span> <span class="fu">rnorm</span>(<span class="dv">1000</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb90-2"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(x)) <span class="sc">+</span></span>
+<span id="cb90-3"><a></a>  <span class="fu">geom_histogram</span>(<span class="fu">aes</span>(<span class="at">y =</span> ..density..), <span class="at">binwidth =</span> <span class="fl">0.1</span>) <span class="sc">+</span></span>
+<span id="cb90-4"><a></a>  <span class="fu">geom_density</span>() <span class="sc">+</span></span>
+<span id="cb90-5"><a></a>  <span class="fu">geom_function</span>(<span class="at">fun =</span> dnorm, <span class="at">color =</span> <span class="st">"red"</span>) <span class="sc">+</span></span>
+<span id="cb90-6"><a></a>  <span class="fu">xlim</span>(<span class="fu">c</span>(<span class="sc">-</span><span class="dv">5</span>, <span class="dv">5</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 
 </div>
 <img data-src="W13_files/figure-revealjs/unnamed-chunk-47-1.png" width="960" class="r-stretch"></section>
 <section id="lognormal-distribution" class="slide level2">
 <h2>Lognormal distribution</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb95"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb95-1"><a></a><span class="fu">tibble</span>(<span class="at">x =</span> <span class="fu">rlnorm</span>(<span class="dv">1000</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb95-2"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(x)) <span class="sc">+</span></span>
-<span id="cb95-3"><a></a>  <span class="fu">geom_histogram</span>(<span class="fu">aes</span>(<span class="at">y =</span> ..density..), <span class="at">binwidth =</span> <span class="fl">0.1</span>) <span class="sc">+</span></span>
-<span id="cb95-4"><a></a>  <span class="fu">geom_density</span>() <span class="sc">+</span></span>
-<span id="cb95-5"><a></a>  <span class="fu">geom_function</span>(<span class="at">fun =</span> dlnorm, <span class="at">color =</span> <span class="st">"red"</span>) <span class="sc">+</span></span>
-<span id="cb95-6"><a></a>  <span class="fu">xlim</span>(<span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="dv">10</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb91"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb91-1"><a></a><span class="fu">tibble</span>(<span class="at">x =</span> <span class="fu">rlnorm</span>(<span class="dv">1000</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb91-2"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(x)) <span class="sc">+</span></span>
+<span id="cb91-3"><a></a>  <span class="fu">geom_histogram</span>(<span class="fu">aes</span>(<span class="at">y =</span> ..density..), <span class="at">binwidth =</span> <span class="fl">0.1</span>) <span class="sc">+</span></span>
+<span id="cb91-4"><a></a>  <span class="fu">geom_density</span>() <span class="sc">+</span></span>
+<span id="cb91-5"><a></a>  <span class="fu">geom_function</span>(<span class="at">fun =</span> dlnorm, <span class="at">color =</span> <span class="st">"red"</span>) <span class="sc">+</span></span>
+<span id="cb91-6"><a></a>  <span class="fu">xlim</span>(<span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="dv">10</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 
 </div>
 <img data-src="W13_files/figure-revealjs/unnamed-chunk-48-1.png" width="960" class="r-stretch"></section>
@@ -2347,37 +2344,37 @@ Instead of the probability that $X$ takes a specific value $a$, we are intereste
 <p>As empirical samples of numbers also theoretical distributions have an <strong>expected value</strong> or <strong>mean</strong> and a <strong>variance</strong> (and a <strong>standard deviation</strong>). In theoretical distributions they often become (related to) parameters of the distribution.</p>
 <p>The normal distribution has the parameters <code>mean</code> and <code>sd</code></p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb96"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb96-1"><a></a><span class="fu">ggplot</span>() <span class="sc">+</span></span>
-<span id="cb96-2"><a></a>  <span class="fu">geom_function</span>(<span class="at">fun =</span> <span class="cf">function</span>(x) <span class="fu">dnorm</span>(x, <span class="at">mean =</span> <span class="dv">2</span>, <span class="at">sd =</span> <span class="dv">1</span>)) <span class="sc">+</span></span>
-<span id="cb96-3"><a></a>  <span class="fu">geom_function</span>(<span class="at">fun =</span> <span class="cf">function</span>(x) <span class="fu">dnorm</span>(x, <span class="at">mean =</span> <span class="sc">-</span><span class="dv">3</span>, <span class="at">sd =</span> <span class="dv">3</span>), <span class="at">color =</span> <span class="st">"red"</span>) <span class="sc">+</span></span>
-<span id="cb96-4"><a></a>  <span class="fu">geom_function</span>(</span>
-<span id="cb96-5"><a></a>    <span class="at">fun =</span> <span class="cf">function</span>(x) <span class="fu">dnorm</span>(x, <span class="at">mean =</span> <span class="dv">7</span>, <span class="at">sd =</span> <span class="fl">0.5</span>),</span>
-<span id="cb96-6"><a></a>    <span class="at">color =</span> <span class="st">"blue"</span></span>
-<span id="cb96-7"><a></a>  ) <span class="sc">+</span></span>
-<span id="cb96-8"><a></a>  <span class="fu">geom_function</span>(</span>
-<span id="cb96-9"><a></a>    <span class="at">fun =</span> <span class="cf">function</span>(x) <span class="fu">dnorm</span>(x, <span class="at">mean =</span> <span class="sc">-</span><span class="dv">1</span>, <span class="at">sd =</span> <span class="dv">6</span>),</span>
-<span id="cb96-10"><a></a>    <span class="at">color =</span> <span class="st">"green"</span></span>
-<span id="cb96-11"><a></a>  ) <span class="sc">+</span></span>
-<span id="cb96-12"><a></a>  <span class="fu">xlim</span>(<span class="sc">-</span><span class="dv">15</span>, <span class="dv">15</span>) <span class="sc">+</span></span>
-<span id="cb96-13"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb92"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb92-1"><a></a><span class="fu">ggplot</span>() <span class="sc">+</span></span>
+<span id="cb92-2"><a></a>  <span class="fu">geom_function</span>(<span class="at">fun =</span> <span class="cf">function</span>(x) <span class="fu">dnorm</span>(x, <span class="at">mean =</span> <span class="dv">2</span>, <span class="at">sd =</span> <span class="dv">1</span>)) <span class="sc">+</span></span>
+<span id="cb92-3"><a></a>  <span class="fu">geom_function</span>(<span class="at">fun =</span> <span class="cf">function</span>(x) <span class="fu">dnorm</span>(x, <span class="at">mean =</span> <span class="sc">-</span><span class="dv">3</span>, <span class="at">sd =</span> <span class="dv">3</span>), <span class="at">color =</span> <span class="st">"red"</span>) <span class="sc">+</span></span>
+<span id="cb92-4"><a></a>  <span class="fu">geom_function</span>(</span>
+<span id="cb92-5"><a></a>    <span class="at">fun =</span> <span class="cf">function</span>(x) <span class="fu">dnorm</span>(x, <span class="at">mean =</span> <span class="dv">7</span>, <span class="at">sd =</span> <span class="fl">0.5</span>),</span>
+<span id="cb92-6"><a></a>    <span class="at">color =</span> <span class="st">"blue"</span></span>
+<span id="cb92-7"><a></a>  ) <span class="sc">+</span></span>
+<span id="cb92-8"><a></a>  <span class="fu">geom_function</span>(</span>
+<span id="cb92-9"><a></a>    <span class="at">fun =</span> <span class="cf">function</span>(x) <span class="fu">dnorm</span>(x, <span class="at">mean =</span> <span class="sc">-</span><span class="dv">1</span>, <span class="at">sd =</span> <span class="dv">6</span>),</span>
+<span id="cb92-10"><a></a>    <span class="at">color =</span> <span class="st">"green"</span></span>
+<span id="cb92-11"><a></a>  ) <span class="sc">+</span></span>
+<span id="cb92-12"><a></a>  <span class="fu">xlim</span>(<span class="sc">-</span><span class="dv">15</span>, <span class="dv">15</span>) <span class="sc">+</span></span>
+<span id="cb92-13"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 
 </div>
 <img data-src="W13_files/figure-revealjs/unnamed-chunk-49-1.png" width="1920" class="r-stretch"></section>
 <section id="galtons-data" class="slide level2">
 <h2>Galtons data</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb97"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb97-1"><a></a>gal_mean <span class="ot">&lt;-</span> <span class="fu">mean</span>(galton<span class="sc">$</span>Estimate)</span>
-<span id="cb97-2"><a></a>gal_sd <span class="ot">&lt;-</span> <span class="fu">sd</span>(galton<span class="sc">$</span>Estimate)</span>
-<span id="cb97-3"><a></a>galton <span class="sc">|&gt;</span></span>
-<span id="cb97-4"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(Estimate)) <span class="sc">+</span></span>
-<span id="cb97-5"><a></a>  <span class="fu">geom_histogram</span>(<span class="fu">aes</span>(<span class="at">y =</span> ..density..), <span class="at">binwidth =</span> <span class="dv">5</span>) <span class="sc">+</span></span>
-<span id="cb97-6"><a></a>  <span class="fu">geom_density</span>(<span class="at">color =</span> <span class="st">"blue"</span>) <span class="sc">+</span></span>
-<span id="cb97-7"><a></a>  <span class="fu">geom_function</span>(</span>
-<span id="cb97-8"><a></a>    <span class="at">fun =</span> dnorm,</span>
-<span id="cb97-9"><a></a>    <span class="at">args =</span> <span class="fu">list</span>(<span class="at">mean =</span> gal_mean, <span class="at">sd =</span> gal_sd),</span>
-<span id="cb97-10"><a></a>    <span class="at">color =</span> <span class="st">"red"</span></span>
-<span id="cb97-11"><a></a>  ) <span class="sc">+</span></span>
-<span id="cb97-12"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb93"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb93-1"><a></a>gal_mean <span class="ot">&lt;-</span> <span class="fu">mean</span>(galton<span class="sc">$</span>Estimate)</span>
+<span id="cb93-2"><a></a>gal_sd <span class="ot">&lt;-</span> <span class="fu">sd</span>(galton<span class="sc">$</span>Estimate)</span>
+<span id="cb93-3"><a></a>galton <span class="sc">|&gt;</span></span>
+<span id="cb93-4"><a></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(Estimate)) <span class="sc">+</span></span>
+<span id="cb93-5"><a></a>  <span class="fu">geom_histogram</span>(<span class="fu">aes</span>(<span class="at">y =</span> ..density..), <span class="at">binwidth =</span> <span class="dv">5</span>) <span class="sc">+</span></span>
+<span id="cb93-6"><a></a>  <span class="fu">geom_density</span>(<span class="at">color =</span> <span class="st">"blue"</span>) <span class="sc">+</span></span>
+<span id="cb93-7"><a></a>  <span class="fu">geom_function</span>(</span>
+<span id="cb93-8"><a></a>    <span class="at">fun =</span> dnorm,</span>
+<span id="cb93-9"><a></a>    <span class="at">args =</span> <span class="fu">list</span>(<span class="at">mean =</span> gal_mean, <span class="at">sd =</span> gal_sd),</span>
+<span id="cb93-10"><a></a>    <span class="at">color =</span> <span class="st">"red"</span></span>
+<span id="cb93-11"><a></a>  ) <span class="sc">+</span></span>
+<span id="cb93-12"><a></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">24</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 
 </div>
 <img data-src="W13_files/figure-revealjs/unnamed-chunk-50-1.png" width="960" class="r-stretch"><p>A normal distribution fits OK.</p>
