@@ -4,7 +4,7 @@ title: "W#10"
 format: html
 ---
 
-## Prediction (Building a Spam Filter), Classification and Regression with Decision Trees {.unnumbered}
+## Binary Prediction, Sensitivity and Specificity, Logistic Regression and a Decision Tree {.unnumbered}
 
 Reconsider the Lecture Material, check the Achievements for yourself. Work on the Homework Projects.
 
@@ -31,11 +31,6 @@ You
 - [ ] can explain how a classifier can manage the trade-off between sensitivity and specificity from the ROC-curve (by changing the threshold probability) 
 - [ ] can explain what the AUC of a ROC-curve is
 - [ ] can explain how a decision tree can make predictions in a classification problem
-- [ ] can explain how a decision tree can make predictions in a regression problem
-- [ ] you know what can be called a "model" and how this can mean things in different "granularity"
-- [ ] can explain and interpret the performance measures for regression problems: 
-    - [ ] root mean squared error (RMSE), you also know why the square root is taken
-    - [ ] R-squared
 
 
 ## Homework Projects Progress Guides

@@ -1,5 +1,5 @@
 ---
-title: "W#10: Overfitting, Clustering Algorithms"
+title: "W#11: Decision Trees, Overfitting, Clustering Algorithms"
 author: Jan Lorenz
 format: 
   revealjs: 
@@ -10,6 +10,7 @@ format:
     chalkboard: 
       buttons: true
     preview-links: true
+    css: slidestyles.css
     logo: img/ConstructorUniversity.png
     footer: "MDSSB-DSCO-02: Data Science Concepts"
 css: ../styles.css
@@ -25,89 +26,388 @@ library(openintro)
 library(palmerpenguins)
 library(tidyverse)
 library(rpart.plot)
+set.seed(12345) # To fix values for presentation consistency
 ```
 
-# Decisions Trees
+# Decision Tree in Comparison
 
-## Workflow make a prediction model
+## Workflow prediction model
 
-::: {.incremental}
-1. Data splitting into training and test data  
-`initial_split()`, `training()`, `testing()` $\to$ `train` and `test` datasets
-2. Recipe for preprocessing  
-`recipe()`, specify response variable and preprocessing steps for predictors 
-3. Model specification  
-E.g. `decision_tree()`, set engine `rpart`, mode `regression` or `classification`
-4. Workflow to combine recipe and model (still all just specifications)   
-`workflow()` with `add_recipe()`, `add_model()` creates a workflow object
-5. Fit the model with training data using the workflow  (finally the computation happens!)
-`fit()` with workflow and `train` data
-6. Predict response variable for rows of the test data  
-`predict()` with fitted workflow and `test` data
-7. Evaluate performance using the orignal variable (ground truth) in test data  
-`metrics()` by specifying `truth` and `estimate` columns
-:::
+1. Data **splitting** into training and test data  
+[`initial_split()`, `training()`, `testing()` $\to$ `train` and `test` datasets]{.fragment}
+2. Recipe for **preprocessing**  
+[`recipe()`, specify response variable and preprocessing steps for predictors]{.fragment}
+3. **Model** specification  
+[For example `decision_tree()`, `set_engine("rpart")`]{.fragment}
+4. **Workflow** to combine recipe and model (still all just specifications)   
+[`workflow()` with `add_recipe()`, `add_model()` creates a workflow object]{.fragment}
+5. **Fit** the model with training data using the workflow  (finally the computation happens!)
+[`fit()` with workflow and `train` data]{.fragment}
+6. **Predict** response variable for rows of the test data and add original variable  
+[`augment()` the `test` data (this uses `predict()` and binds the  original values)]{.fragment}
+7. **Evaluate performance** using the original variable as ground truth in test data  
+[`metrics()` by specifying `truth` and `estimate` columns]{.fragment}
 
 
-## Decision tree
-
-Steps: 1. Train-Test-Split, 2. Preprocessing-Recipe 3. Model 4. Workflow 5. Fit     
-Postponed: 6. Make predictions, 7. Evaluate performance
+## Binary Classification {.scrollable}
 
 ```{r}
 #| echo: true
-#| output-location: column
-set.seed(12345) # Just to fix the presentation, test without when doing yourself!
-
 # 1. Train-Test-Split
-peng_split <- initial_split(na.omit(penguins), prop = 0.7, strata = sex)
+peng_split <- initial_split(na.omit(penguins), prop = 0.8, strata = sex)
 peng_train <- training(peng_split)
 peng_test <- testing(peng_split)
 # 2. Preprocessing-Recipe
-peng_recipe <- recipe(body_mass_g ~ ., data = peng_train) |>
+peng_class_recipe <- recipe(sex ~ ., data = peng_train) |>
   step_rm(year)
+```
+
+. . . 
+
+::: {.columns}
+
+::: {.column}
+**Logistic Regression**
+```{r}
+#| echo: true
+#| code-line-numbers: "|1-3|"
+# 3. Model
+peng_logreg <- logistic_reg() |>
+  set_engine("glm")
+# 4. Workflow
+peng_logreg_wf <- workflow() |>
+  add_recipe(peng_class_recipe) |>
+  add_model(peng_logreg)
+# 5. Fit
+peng_logreg_fit <- peng_logreg_wf |>
+  fit(data = peng_train)
+# 6. Predict with test data
+peng_logreg_pred <- peng_logreg_fit |>
+  augment(peng_test)
+# 7. Evaluate performance
+peng_logreg_pred |>
+  metrics(truth = sex, estimate = .pred_class)
+```
+:::
+
+::: {.column .fragment}
+**Decision Tree**
+```{r}
+#| echo: true
+#| code-line-numbers: "|1-4|"
+# 3. Model
+peng_classtree <- decision_tree() |>
+  set_engine("rpart") |>
+  set_mode("classification")
+# 4. Workflow
+peng_classtree_wf <- workflow() |>
+  add_recipe(peng_class_recipe) |>
+  add_model(peng_classtree)
+# 5. Fit
+peng_classtree_fit <- peng_classtree_wf |>
+  fit(data = peng_train)
+# 6. Predict with test data
+peng_classtree_pred <- peng_classtree_fit |>
+  augment(peng_test)
+# 7. Evaluate performance
+peng_classtree_pred |>
+  metrics(truth = sex, estimate = .pred_class)
+```
+:::
+
+:::
+
+
+## Choose a metric set
+
+We select **accuracy**, **sensitivity**, **specificity**, and **precision**. Check the [Confusion Matrix](https://en.wikipedia.org/wiki/Confusion_matrix#Table_of_confusion)!
+
+```{r}
+#| echo: true
+our_metrics <- metric_set(accuracy, sensitivity, specificity, precision)
+```
+
+::: {.columns}
+::: {.column}
+```{r}
+#| echo: true
+# 7. Evaluate performance
+peng_logreg_pred |>
+  our_metrics(truth = sex, estimate = .pred_class)
+```
+:::
+::: {.column}
+```{r}
+#| echo: true
+# 7. Evaluate performance
+peng_classtree_pred |>
+  our_metrics(truth = sex, estimate = .pred_class)
+```
+:::
+:::
+
+
+## Details about the fitted models?
+
+::: {.columns}
+::: {.column}
+```{r}
+#| echo: true
+#| class-output: scroll-x
+#| R.options:
+#|   width: 200
+peng_logreg_fit
+```
+:::
+::: {.column}
+```{r}
+#| echo: true
+#| class-output: scroll-x
+#| R.options:
+#|   width: 200
+peng_classtree_fit
+```
+:::
+:::
+
+
+## What is a decision tree? {.smaller}
+
+
+::: {.columns}
+::: {.column width="65%"}
+```{r}
+#| echo: true
+rpart.plot(peng_classtree_fit$fit$fit$fit, roundint = FALSE, tweak = 1.2)
+```
+:::
+::: {.column  width="35%"}
+- `male`/`female`: The prediction at this stage
+- Probability: Fraction of observation `male` in the group
+- %: Fraction of total cases in this group
+:::
+:::
+
+. . . 
+
+- We omit *how* the different decisions rules have been implemented (the fitting/learning)
+- We didn't touch this for the linear model and logistic regression either. 
+
+
+
+
+
+## Regression (Numerical prediction) {.scrollable}
+
+Same exercise for a numerical target. Step 1. Train-Test-Split stays the same. 
+
+```{r}
+#| echo: true
+# 2. Preprocessing-Recipe
+peng_reg_recipe <- recipe(body_mass_g ~ ., data = peng_train) |>
+  step_rm(year)
+```
+
+::: {.columns}
+
+::: {.column}
+**Linear Regression**
+```{r}
+#| echo: true
+#| code-line-numbers: "|1-3,16|"
+# 3. Model
+peng_linreg <- linear_reg() |>
+  set_engine("lm")
+# 4. Workflow
+peng_linreg_wf <- workflow() |>
+  add_recipe(peng_reg_recipe) |>
+  add_model(peng_linreg)
+# 5. Fit
+peng_linreg_fit <- peng_linreg_wf |>
+  fit(data = peng_train)
+# 6. Predict with test data
+peng_linreg_pred <- peng_linreg_fit |>
+  augment(peng_test)
+# 7. Evaluate performance
+peng_linreg_pred |>
+  metrics(truth = body_mass_g, estimate = .pred)
+```
+:::
+
+::: {.column .fragment}
+**Decision Tree**
+```{r}
+#| echo: true
+#| code-line-numbers: "|1-4,17|"
 # 3. Model
 peng_regtree <- decision_tree() |>
   set_engine("rpart") |>
   set_mode("regression")
 # 4. Workflow
-peng_regtree_fit <- workflow() |>
-  add_recipe(peng_recipe) |>
-  add_model(peng_regtree) |>
-  # 5. Fit
+peng_regtree_wf <- workflow() |>
+  add_recipe(peng_reg_recipe) |>
+  add_model(peng_regtree)
+# 5. Fit
+peng_regtree_fit <- peng_regtree_wf |>
   fit(data = peng_train)
-# Look at the output
-peng_regtree_fit
+# 6. Predict with test data
+peng_regtree_pred <- peng_regtree_fit |>
+  augment(peng_test)
+# 7. Evaluate performance
+peng_regtree_pred |>
+  metrics(truth = body_mass_g, estimate = .pred)
 ```
+:::
+:::
 
 
-## Show rules / visualize tree {.smaller}
-
+## Details about the fitted models?
 
 ::: {.columns}
 ::: {.column}
-
 ```{r}
 #| echo: true
-rpart.rules(peng_regtree_fit$fit$fit$fit, roundint = FALSE)
+#| class-output: scroll-x
+#| R.options:
+#|   width: 200
+peng_linreg_fit
 ```
-
 :::
 ::: {.column}
+```{r}
+#| echo: true
+#| class-output: scroll-x
+#| R.options:
+#|   width: 200
+peng_regtree_fit
+```
+:::
+:::
+
+
+## Decision tree for regression? {.smaller}
+
+
+::: {.columns}
+::: {.column width="65%"}
+```{r}
+#| echo: true
+rpart.plot(peng_regtree_fit$fit$fit$fit, roundint = FALSE, tweak = 1.2)
+```
+:::
+::: {.column  width="35%"}
+- Value: Current prediction at this stage  
+- %: Fraction of total cases in this group
+:::
+:::
+
+. . . 
+
+- Instead of a yes/no decision the mean is taken in each group  
+- In this case: Only 4 possible predicted values for `body_mass_g` are possible!
+
+
+
+
+
+
+
+
+## Regression Performance Evaluation {.smaller}
+
+[**R-squared**]{style='color:blue;'}: Percentage of variability in `body_mass_g` explained by the model
+
+:::: {.columns}
+
+::: {.column width='50%'}
+**Linear Regression**
 
 ```{r}
 #| echo: true
-rpart.plot(peng_regtree_fit$fit$fit$fit, roundint = FALSE, tweak = 1.5)
+rsq(peng_linreg_pred, truth = body_mass_g, estimate = .pred)
 ```
 
 :::
+
+::: {.column width='50%'}
+
+**Decision Tree**
+
+```{r}
+#| echo: true
+rsq(peng_regtree_pred, truth = body_mass_g, estimate = .pred)
+```
+
 :::
 
-- The percentage is the fraction of the total cases in this group
-- The number is the predicted outcome (mean body mass) at this decision node
-- Finally only 4 different values are possible in this tree
+::::
 
-[**Can we add more decisions?**]{.red .fragment}  [Yes, by tuning **hyper-parameters**.]{.green .fragment} 
+[**Root Mean Squared Error (RMSE)**:]{style='color:blue;'} $\text{RMSE} = \sqrt{\frac{1}{n}\sum_{i = 1}^n (y_i - \hat{y}_i)^2}$  
+where $\hat{y}_i$ is the predicted value and $y_i$ the true value. (The name RMSE is descriptive.)
+
+:::: {.columns}
+
+::: {.column width='50%'}
+```{r}
+#| echo: true
+rmse(peng_linreg_pred, truth = body_mass_g, estimate = .pred)
+```
+
+:::
+
+::: {.column width='50%'}
+
+```{r}
+#| echo: true
+rmse(peng_regtree_pred, truth = body_mass_g, estimate = .pred)
+```
+
+:::
+
+::::
+
+Which model predicts better? [**Linear regression.** More variance explained (R-square) and lower root mean squared error.]{.fragment}
+
+
+## Interpreting RMSE {.smaller}
+
+In contrast to R-squared, RMSE can only be interpreted with knowledge about the range and of the response variable! It has the same unit (grams for `body_mass_g`).
+
+
+```{r}
+#| echo: true
+#| output-location: column
+#| fig-height: 1.8
+peng_test |>
+  ggplot(aes(x = body_mass_g, fill = species)) +
+  geom_histogram(binwidth = 50) +
+  theme_minimal(base_size = 20)
+```
+
+```{r}
+#| echo: true
+#| output-location: column
+#| fig-height: 1.8
+peng_linreg_pred |>
+  ggplot(aes(x = .pred, fill = species)) +
+  geom_histogram(binwidth = 50) +
+  theme_minimal(base_size = 20)
+```
+
+```{r}
+#| echo: true
+#| output-location: column
+#| fig-height: 1.8
+peng_regtree_pred |>
+  ggplot(aes(x = .pred, fill = species)) +
+  geom_histogram(binwidth = 50) +
+  theme_minimal(base_size = 20)
+```
+
+The RMSE shows how many grams predicted values deviate on average from the true values (taking the squaring of differences and root of the average into account).
+
+
+# How to prune trees for better performance?
 
 ## How a tree is made {.smaller}
 
@@ -126,25 +426,26 @@ The algorithm is **recursive partioning**:
 :::
 
 
-## Deeper tree
+## Deeper tree {.scrollable}
 
-Two hyper-parameters of `decision_tree()` to control the tree growth.
+Hyper-parameters of `decision_tree()` to control the tree growth.
 
-- `cost_complexity` (`cp` in `rpart`): Complexity parameter. Higher values prune the tree more. Default is 0.01.
-- `min_n` (`minsplit` in `rpart`): Minimum number of data points in a node to continue splitting. Default is 20.
+- `min_n` (`minsplit` in `rpart`): Minimum number of rows to split a node. Default is 20.
+- `cost_complexity` (`cp` in `rpart`): Complexity parameter. Higher values prune the tree more. Default is 0.01. 0 switches this off. 
+- `tree_depth` (`maxdepth` in `rpart`): Maximum depth of the tree. Default is 30, but usually cost complexity determines the tree's depth. 
 
-A deeper tree with lower `cost_complexity` and same `min_n`:
+Make a deeper tree with `cost_complexity = 0`, default `min_n`, and `tree_depth = 8`:
 
 ```{r}
 #| echo: true
 peng_regtree_deep <- decision_tree(
-  cost_complexity = 0.001,
-  min_n = 20
+  tree_depth = 8,
+  cost_complexity = 0
 ) |>
   set_engine("rpart") |>
   set_mode("regression")
 peng_regtree_deep_fit <- workflow() |>
-  add_recipe(peng_recipe) |>
+  add_recipe(peng_reg_recipe) |>
   add_model(peng_regtree_deep) |>
   fit(data = peng_train)
 ```
@@ -170,7 +471,7 @@ peng_regtree_deepest <- decision_tree(
   set_engine("rpart") |>
   set_mode("regression")
 peng_regtree_deepest_fit <- workflow() |>
-  add_recipe(peng_recipe) |>
+  add_recipe(peng_reg_recipe) |>
   add_model(peng_regtree_deepest) |>
   fit(data = peng_train)
 rpart.plot(peng_regtree_deepest_fit$fit$fit$fit, roundint = FALSE, tweak = 1)
@@ -188,9 +489,9 @@ rpart.plot(peng_regtree_deepest_fit$fit$fit$fit, roundint = FALSE, tweak = 1)
 **Default Tree**
 ```{r}
 #| echo: true
-peng_regtree_pred <-
-  predict(peng_regtree_fit, peng_test)
-peng_regtree_pred
+peng_regtree_pred <- peng_regtree_fit |>
+  augment(peng_test)
+peng_regtree_pred |> select(.pred, body_mass_g)
 ```
 
 :::
@@ -199,9 +500,9 @@ peng_regtree_pred
 **Deeper Tree**
 ```{r}
 #| echo: true
-peng_regtree_deep_pred <-
-  predict(peng_regtree_deep_fit, peng_test)
-peng_regtree_deep_pred
+peng_regtree_deep_pred <- peng_regtree_deep_fit |>
+  augment(peng_test)
+peng_regtree_deep_pred |> select(.pred, body_mass_g)
 ```
 
 :::
@@ -211,8 +512,8 @@ peng_regtree_deep_pred
 ```{r}
 #| echo: true
 peng_regtree_deepest_pred <-
-  predict(peng_regtree_deepest_fit, peng_test)
-peng_regtree_deepest_pred
+  augment(peng_regtree_deepest_fit, peng_test)
+peng_regtree_deepest_pred |> select(.pred, body_mass_g)
 ```
 
 :::
@@ -223,53 +524,8 @@ peng_regtree_deepest_pred
 
 See how the number of different predicted values increases with tree depth.
 
-## Evaluate performance (Step 1)
 
-7\. Evaluate performance using the orignal variable (ground truth) in test data attached with `bind_cols()`.    
-
-
-::: {.columns}
-
-::: {.column width="33%"}
-**Default Tree**
-```{r}
-#| echo: true
-peng_regtree_pred |>
-  bind_cols(peng_test) |>
-  select(.pred, body_mass_g)
-```
-
-:::
-
-::: {.column width="33%"}
-**Deeper Tree**
-```{r}
-#| echo: true
-peng_regtree_deep_pred |>
-  bind_cols(peng_test) |>
-  select(.pred, body_mass_g)
-```
-
-:::
-
-::: {.column width="33%"}
-**Deepest Tree**
-```{r}
-#| echo: true
-peng_regtree_deepest_pred |>
-  bind_cols(peng_test) |>
-  select(.pred, body_mass_g)
-```
-
-:::
-
-:::
-
-
-
-
-
-## Evaluate performance (Step 2)
+## Evaluate performance
 
 7\. Use `metrics()` by specifying `truth` and `estimate` columns
    
@@ -280,7 +536,6 @@ peng_regtree_deepest_pred |>
 ```{r}
 #| echo: true
 peng_regtree_pred |>
-  bind_cols(peng_test) |>
   metrics(truth = body_mass_g, estimate = .pred)
 ```
 
@@ -291,7 +546,6 @@ peng_regtree_pred |>
 ```{r}
 #| echo: true
 peng_regtree_deep_pred |>
-  bind_cols(peng_test) |>
   metrics(truth = body_mass_g, estimate = .pred)
 ```
 
@@ -302,7 +556,6 @@ peng_regtree_deep_pred |>
 ```{r}
 #| echo: true
 peng_regtree_deepest_pred |>
-  bind_cols(peng_test) |>
   metrics(truth = body_mass_g, estimate = .pred)
 ```
 
@@ -314,25 +567,25 @@ Focus on RMSE (Root Mean Squared Error). The lower the better.
 
 . . . 
 
-[Why is the deepest tree not best?]{.red} [Overfitting?]{.green .fragment}
+[Why is the deepest tree not best?]{.text-red} [Overfitting!]{.green .fragment}
 
-# Overfitting
 
-Phenomenon: Overfitting means that a model fits the training data too well, capturing noise and random fluctuations instead of the underlying patterns relevant for new data. Generalization error increases.
+## First demo of overfitting: Test with Train
 
-## Compare with predicting training data
+Let us use the training data to evaluate the predictive performance.  
+[**Important:**]{.text-red} This is against the whole idea of the test/train split. We do it here to understand the relavance of the concept. 
+
 
 ::: {.columns}
 
 ::: {.column width="33%"}
 **Default Tree**
-
 ```{r}
 #| echo: true
-
-predict(peng_regtree_fit, peng_train) |>
-  bind_cols(peng_train) |>
-  metrics(truth = body_mass_g, estimate = .pred)
+peng_regtree_fit |>
+  augment(peng_train) |>
+  metrics(truth = body_mass_g, estimate = .pred) |>
+  filter(.metric == "rmse")
 ```
 
 :::
@@ -341,9 +594,10 @@ predict(peng_regtree_fit, peng_train) |>
 **Deeper Tree**
 ```{r}
 #| echo: true
-predict(peng_regtree_deep_fit, peng_train) |>
-  bind_cols(peng_train) |>
-  metrics(truth = body_mass_g, estimate = .pred)
+peng_regtree_deep_fit |>
+  augment(peng_train) |>
+  metrics(truth = body_mass_g, estimate = .pred) |>
+  filter(.metric == "rmse")
 ```
 
 :::
@@ -352,27 +606,44 @@ predict(peng_regtree_deep_fit, peng_train) |>
 **Deepest Tree**
 ```{r}
 #| echo: true
-predict(peng_regtree_deepest_fit, peng_train) |>
-  bind_cols(peng_train) |>
-  metrics(truth = body_mass_g, estimate = .pred)
+peng_regtree_deepest_fit |>
+  augment(peng_train) |>
+  metrics(truth = body_mass_g, estimate = .pred) |>
+  filter(.metric == "rmse")
 ```
 
 :::
 
 :::
 
-Ah! The deepest tree makes perfect predictions on the training data (RMSE = 0) but is worst on the test data.
+. . . 
+
+No error for the deepest tree! Perfect prediction!
 
 . . . 
 
-[Let us look at it more systematically!]{.red}
+[**Overfitted!**]{.text-red}
 
 
 
+
+
+
+
+# Overfitting
+
+Phenomenon: 
+
+- Overfitting means that a model fits the training data too well, capturing noise and random fluctuations instead of the underlying patterns relevant for new data. 
+- Generalization error increases.
+
+. . .
+
+**Let us look at it more systematically using some new coding concepts.** 
 
 ## Use `expand_grid` and list-columns
 
-For a [**systematic comparison**]{.green} of the three models on train and test data we build a [**analysis dataframe**]{.green} with all combinations of model and data. 
+For a [**systematic comparison**]{.text-green} of the three models on train and test data we build an [**analysis dataframe**]{.text-green} with all combinations of model and data. 
 
 ```{r}
 #| echo: true
@@ -397,7 +668,7 @@ peng_deep_analysis_structure
 
 - The two `tibble` commands produce two data-frames of sizes 3 x 2 and 2 x 2.
 - `expand_grid` creates all combinations of rows resulting in a 6 x 4 data-frame. 
-- The columns `fit` and `data` are [**list-columns**]{.red}. Instead of a vector, each entry is a list. 
+- The columns `fit` and `data` are [**list-columns**]{.text-red}. Instead of a vector, each entry is a list. 
 - Each list entry in `fit` is a fitted workflow, and in `data` it is a data-frame.
 
 ## Use `mutate` and `map2` and `map_dbl` 
@@ -411,7 +682,7 @@ We predict for all combinations of model and data:
 peng_deep_analysis <- peng_deep_analysis_structure |>
   mutate(
     predictions = map2(fit, data, \(f, d) {
-      predict(f, d) |> bind_cols(d)
+      augment(f, d)
     }),
     r_squared = map_dbl(predictions, \(p) {
       p |>
@@ -422,7 +693,7 @@ peng_deep_analysis <- peng_deep_analysis_structure |>
 peng_deep_analysis |> select(model, data_name, r_squared)
 ```
 
-- `map2` goes through 2 lists (here `fit` and `data`) and applies the [**anonymous function**]{.red}   
+- `map2` goes through 2 lists (here `fit` and `data`) and applies the [**anonymous function**]{.text-red}   
 ` \(f, d) {predict(f, d) |> bind_cols(d))}` to all 6 pair of entries. Results go into `predictions`, a new list-column.
 - `map_dbl` outputs a vector instead of list. (`pull` extracts the value from the one-row tibble output of `rsq`.)
 
@@ -440,6 +711,8 @@ peng_deep_analysis |> select(model, data_name, r_squared)
 
 ## Visualization
 
+Trends for R-squared for test and train when the tree goes deeper. 
+
 ```{r}
 #| echo: true
 #| output-location: column
@@ -456,9 +729,14 @@ peng_deep_analysis |>
   theme_minimal(base_size = 20)
 ```
 
+. . . 
+
+Trends for R-squared for different trees when going from train to test.
+
 ```{r}
 #| echo: true
 #| output-location: column
+#| fig-heigth: 2.4
 
 peng_deep_analysis |>
   ggplot(aes(
@@ -468,12 +746,11 @@ peng_deep_analysis |>
     group = fct_inorder(model)
   )) +
   geom_line() +
-  geom_point() + 
+  geom_point() +
   theme_minimal(base_size = 20)
-
 ```
   
-## Overfitting in classification: Spam
+## Overfitting in classification: Spam {.scrollable}
   
 `email` dataset from `openintro`:   
 Steps: 1. Train-Test-Split, 2. Preprocessing-Recipe 
@@ -481,6 +758,9 @@ Steps: 1. Train-Test-Split, 2. Preprocessing-Recipe
 ```{r}
 #| echo: true
 #| message: true
+#| class-output: scroll-x
+#| R.options:
+#|   width: 200
 
 set.seed(12345) # Just to fix the presentation, test without when doing yourself!
 email_split <- initial_split(email, prop = 0.7, strata = spam)
@@ -500,24 +780,29 @@ Analysis structure for different complexity costs and train/test data
 
 ```{r}
 #| echo: true
-email_cp_analysis_structure <- expand_grid(
+#| output-location: column
+#| class-output: scroll-x
+#| R.options:
+#|   width: 200
+email_depth_analysis_structure <- expand_grid(
   tibble(
-    complexity_cost = seq(0, 0.02, by = 0.002),
-    model_spec = map(complexity_cost, \(x) decision_tree(
-      cost_complexity = x,
-      tree_depth = 30,
-      min_n = 2
+    tree_depth = seq(1, 25, by = 2),
+    model_spec = map(tree_depth, \(x) {
+      decision_tree(
+        tree_depth = x,
+        cost_complexity = 0,
+        min_n = 2
       ) |>
-      set_engine("rpart") |>
-      set_mode("classification")
-    )
+        set_engine("rpart") |>
+        set_mode("classification")
+    })
   ),
   tibble(
     data_name = c("train", "test"),
     data = list(email_train, email_test)
   )
 )
-email_cp_analysis_structure
+email_depth_analysis_structure
 ```
 
 
@@ -526,39 +811,46 @@ email_cp_analysis_structure
 ```{r}
 #| echo: true
 
-email_cp_analysis <- email_cp_analysis_structure |>
+email_depth_analysis <- email_depth_analysis_structure |>
   mutate(
     workflow = map(model_spec, \(m) {
       workflow() |>
         add_recipe(email_recipe) |>
         add_model(m)
     }),
-    fit = map(workflow, \(w,d) {
+    fit = map(workflow, \(w, d) {
       fit(w, data = email_train)
     }),
     predictions = map2(fit, data, \(f, d) {
-      predict(f, d) |> bind_cols(d)
+      augment(f, d)
     }),
     accuracy = map_dbl(predictions, \(p) {
       p |>
         accuracy(truth = spam, estimate = .pred_class) |>
         pull(.estimate)
-    }
-    ),
+    }),
     specificity = map_dbl(predictions, \(p) {
       p |>
-        specificity(truth = spam, estimate = .pred_class, event_level = "second") |>
+        specificity(
+          truth = spam,
+          estimate = .pred_class,
+          event_level = "second"
+        ) |>
         pull(.estimate)
-    }
-    ),
+    }),
     sensitivity = map_dbl(predictions, \(p) {
       p |>
-        sensitivity(truth = spam, estimate = .pred_class, event_level = "second") |>
+        sensitivity(
+          truth = spam,
+          estimate = .pred_class,
+          event_level = "second"
+        ) |>
         pull(.estimate)
-    }
-    )
-  )  
+    })
+  )
 ```
+
+Here, the value of modularized thinking in pipes of tidymodels becomes visible. 
 
 ## Overfitting plot
 
@@ -569,35 +861,35 @@ email_cp_analysis <- email_cp_analysis_structure |>
 ```{r}
 #| echo: true
 #| code-fold: true
+#| fig-width: 14
 
-email_cp_analysis |>
+email_depth_analysis |>
   pivot_longer(
     cols = c(accuracy, specificity, sensitivity),
     names_to = "metric",
     values_to = "value"
   ) |>
   ggplot(aes(
-    x = complexity_cost,
+    x = tree_depth,
     y = value,
     color = data_name,
     group = data_name
   )) +
   geom_line() +
   geom_point() +
-  scale_x_reverse() +
   facet_wrap(~metric, nrow = 1, scales = "free_y") +
-  theme_minimal()
+  theme_minimal(base_size = 18)
 ```
 
 ## Summary: Overfitting Analysis 
 
 ::: {.incremental}
-- The complexity of a model is often controlled by **hyper-parameters**.
+- The complexity of a model is controlled by **hyper-parameters**.
 - **Overfitting** means that a model fits the training data too well, capturing noise and random fluctuations instead of the underlying patterns relevant for new data. 
 - There is no general rule how to set hyper-parameters to avoid overfitting! It depends on data and model. 
 - Ultimately, **generalization** capability on new data is what matters. We mimick it with the train-test-split. 
-- A **systematic analysis** of different models on different data-sets can be organized in a data-frame with list-columns and executed with `map`-functions. [**Learn it!**]{.red}
-- Best learning: [**Try it yourself with other predicition models and other hyper-parameters!**]{.red}
+- A **systematic analysis** of different models on different data-sets can be organized in a data-frame with list-columns and executed with `map`-functions. [**Learn it!**]{.text-red}
+- Best learning: [**Try it yourself with other predicition models and other hyper-parameters!**]{.text-red}
 - Document it in a repository. That way you can show analytical skills and ability to go "under the hood" of prediction models to future employers.
 :::
 
@@ -645,24 +937,27 @@ Today, we do a quick tour through two methods focusing on
 
 The two paradigms are 
  
- - centroid based clustering
- - connectivity based hierarchical clustering
+ - [**centroid-based**]{.text-red} clustering
+ - [**connectivity-based**]{.text-red} hierarchical clustering
+
+In the following: 
+[We want to understand the **algorithm** which produces the clustering!]{.text-green}
+
 
 # k-means clustering
 
-
-## Centroid based: k-means clustering {.smaller}
+## Centroid-based: k-means clustering {.smaller}
 
 k-means clustering aims to *partition* $n$ observations into $k$ clusters in which 
 each observation belongs to the cluster with the nearest mean (*cluster centers* or *cluster centroid*) serving as a *prototype* of the cluster.
 
-::: {style='color:blue;'}
-**Important** 
+. . . 
 
+[**Important**]{.text-red}
 - We must specify **how many** ($k$) clusters we want to have.
 - We need a measure of **distance** between cases. How far is one case from each other?
 - A cluster is characterized by its **centroid**. 
-:::
+
  
  
 ## Measuring distance between cases {.smaller background-color="aquamarine"} 
@@ -670,16 +965,24 @@ each observation belongs to the cluster with the nearest mean (*cluster centers*
 Assume we have $m$ numerical variables.  
 $\to$ Every case is a **point** in $m$-dimensional space.
 
+. . . 
+
 In the following we will use the *Euclidean distance* in $m$ dimensions:
 
 For two points $(x_1, x_2, \dots, x_m)$ and  $(y_1, y_2, \dots, y_m)$ it is 
 
 $$\sqrt{(x_1-y_1)^2 +(x_2-y_2)^2 + \dots + (x_m-y_m)^2}$$
 
-- In $m=2$ or $3$ dimensions it is what we would measure with a ruler. ]
-- Note, the points represents rows in a dataset.
+- In $m=2$ or $3$ dimensions it is what we would measure with a ruler. 
+- Note, the points represents **rows** in a dataset.   
+[We cluster  cases , not the variables!]{.text-red}
 
-[There are many more useful distance measures! It is a field to constantly learn about. Two visual examples: Manhattan distance, French railway metric]{style='color:green;'}
+. . .
+
+[**There are many more useful distance measures!**]{.text-red}
+
+- Improvements of methods can come from better chosen measures.
+- Two examples with metaphoric names: [Manhattan distance, French railway metric]{.text-red}
 
 ## k-means algorithm: Start
 
@@ -740,6 +1043,8 @@ From <https://allisonhorst.com/k-means-clustering>
     - When we measure distance between cases it is desireable that variables are of the same scale.
     - If we do not standardize, body mass will dominate the distance measure!
 
+. . .
+
 ```{r}
 #| echo: true
 peng_rec <- penguins |>
@@ -751,10 +1056,10 @@ peng_rec <- penguins |>
 peng_prepped <- peng_rec |> prep(penguins |> drop_na())
 ```
 
-Note: `prep` is a `tidyverse`-function to execute preprocessing steps specified in a `recipe` on a dataset. When we fit a prediction model, `prep` is done as a part of `fit`!
+Note: `prep` is a `tidymodel`-function to execute preprocessing steps specified in a `recipe` on a dataset. When we fit a prediction model, `prep` is done as a part of `fit`, so we do not see it.
 
 
-## Whats in the `prep`ed object? {.smaller .scrollable}
+## Excursion: What's in `prep`-object? {.smaller .scrollable}
 
 A lot!
 
@@ -793,7 +1098,7 @@ peng_transformed
 
 - `kmean` from base-R
 - Output: *Cluster means* are the centroids, *Cluster vector* are the labels for the cases, *Within cluster sum of squares by cluster* are performance measures
-- [Warning:]{style='color:red;'} In principle, k-means can results in different clusters for different initial starting positions of clusters. 
+- [Warning:]{.text-red} In principle, k-means can results in different clusters for different initial starting positions of clusters. 
 
 ```{r}
 #| echo: true
@@ -807,7 +1112,7 @@ peng_transformed |> kmeans(centers = 3)
 ```{r}
 #| echo: true
 set.seed(2023)
-kclusts <- tibble(k = 1:9) |>
+kclusts <- tibble(k = 2:9) |>
   mutate(
     kclust = map(k, \(x) kmeans(peng_transformed, x)), # kmeans for k=1:9
     tidied = map(kclust, tidy), # tidy extracts the centroids here
@@ -833,14 +1138,14 @@ assignments
 ggplot(clusterings, aes(k, tot.withinss)) +
   geom_line() +
   geom_point() +
-  scale_x_continuous(breaks = 1:9) +
+  scale_x_continuous(breaks = 2:9) +
   theme_minimal(base_size = 20)
 ```
 
 - From 3 to 4 clusters there is little improvement
 - From 6 to more clusters there is very little improvement (or worsening)
 
-[Warning:]{style='color:red;'} Better do more clusterings for each $k$ and average `tot.withness` to see if the graph is stable!
+[Warning:]{.text-red} Better do more clusterings for each $k$ and average `tot.withness` to see if the graph is stable!
 
 ## Visualization: Cluster centroids {.smaller}
 
@@ -880,13 +1185,13 @@ g1 <- assignments |>
   filter(k == 3) |>
   ggplot(aes(bill_length_mm, bill_depth_mm, color = .cluster)) +
   geom_point() +
-  labs(title = "k = 3 clusters")
+  labs(title = "kMeans: k = 3 clusters")
 g2 <- assignments |>
   filter(k == 6) |>
   mutate(species = na.omit(penguins)$species) |>
   ggplot(aes(bill_length_mm, bill_depth_mm, color = .cluster)) +
   geom_point() +
-  labs(title = "k = 6 clusters")
+  labs(title = "kMeans: k = 6 clusters")
 g3 <- penguins |>
   ggplot(aes(bill_length_mm, bill_depth_mm, color = species)) +
   geom_point() +
@@ -899,25 +1204,7 @@ g1 + g2 + g3 + g4 + plot_layout(nrow = 2)
 ```
 
 - This 3-cluster solution "finds the species fairly well! 
-- [Attention:]{style='color:red;'} These are just two out of four variables!
-
-
-
-## Visualization: Clusters and species {.smaller}
-
-```{r}
-#| echo: true
-clustspecies <- assignments |>
-  filter(k == 6) |>
-  mutate(species = na.omit(penguins)$species) |>
-  select(.cluster, species) |>
-  arrange(.cluster, species)
-g1 <- clustspecies |> ggplot(aes(.cluster, fill = species)) + geom_bar()
-g1 + g_6clusters
-```
-
-
-
+- [Caution:]{.text-red} These are just two out of four variables!
 
 
 ## It can go differently... {.smaller}
@@ -933,12 +1220,12 @@ peng_transformed |>
 
 This 3-cluster solution divides the Gentoo penguins into two clusters and keeps most Adelie and Chinstrap in one cluster.
 
-Why? Different random starting positions of the cluster centroids!
+Why? [Different random starting positions of the cluster centroids!]{.fragment}
 
 
 # Hierarchical clustering
 
-## Connectivity based: Hierarchical clustering {.smaller}
+## Connectivity-based: Hierarchical clustering {.smaller}
 
 Hierarchical clustering seeks to build a *hierarchy* of clusters. 
 
@@ -1076,20 +1363,28 @@ Use `cutree`.
 
 ```{r}
 #| echo: true
-peng_transformed |>
+#| message: false
+#| code-fold: true
+assignments <- peng_transformed |>
   mutate(
     species = na.omit(penguins)$species,
     sex = na.omit(penguins)$sex,
     hclust3 = cutree(hc_peng, k = 3),
-    hclust4 = cutree(hc_peng, k = 4),
     hclust6 = cutree(hc_peng, k = 6)
   ) |>
-  pivot_longer(c(hclust3, hclust4, hclust6)) |>
-  ggplot(aes(value, fill = species, alpha = sex)) +
-  geom_bar() +
-  facet_wrap(~name, scales = "free_x") +
-  scale_alpha_discrete(range = c(0.6, 1)) +
-  theme_minimal(base_size = 24)
+  pivot_longer(c(hclust3, hclust6))
+g1hc <- assignments |>
+  filter(name == "hclust3") |>
+  ggplot(aes(bill_length_mm, bill_depth_mm, color = factor(value))) +
+  geom_point() +
+  labs(title = "HC: k = 3 clusters")
+g2hc <- assignments |>
+  filter(name == "hclust6") |>
+  mutate(species = na.omit(penguins)$species) |>
+  ggplot(aes(bill_length_mm, bill_depth_mm, color = factor(value))) +
+  geom_point() +
+  labs(title = "HC: k = 6 clusters")
+g1hc + g2hc + g1 + g2 + plot_layout(nrow = 2)
 ```
 
 ## Clustering Summary {.smaller}

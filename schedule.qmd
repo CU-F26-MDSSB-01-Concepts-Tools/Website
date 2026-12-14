@@ -18,8 +18,8 @@ For online participation you find all events in your Teams Calendar.
 [Concepts General Channel]({{< var teams.concepts.link_general >}})    
 [Tools General Channel]({{< var teams.tools.link_general >}}).
 
-| Week | Dates Concepts  | **Topics**                                | Dates Tools  | **Tools Topic**    |
-|------|--------|-------------------------------------------------------------|----------|:------------:|
+| Week | Dates Concepts  | **Topics**   | Dates Tools  | **Tools Topic**    |
+|------|--------|---------------------------------|----------|:------------:|
 | 1    |  | **Only Tools:** *Hello to Data Science Tools and Concepts Technical Setup* | Sep-03    | R |
 | 2    | Sep-07  | [W#01 What is Data Science?](material/M01.qmd)  | Sep-10    | R            |
 | 3    | Sep-14  | [W#02 Data Visualization, Data Formats, Tidy Data](material/M02.qmd) | Sep-17    | R            |
@@ -30,12 +30,12 @@ For online participation you find all events in your Teams Calendar.
 | 8    | Oct-19  | [W#07 Models in Science, Linear Model](material/M07.qmd) <br> **Social Scientist Input:** [Georgi Dragolov](https://constructor.university/faculty-member/georgi-dragolov), [Klaus Boehnke](https://constructor.university/faculty-member/klaus-boehnke)| Oct-22 | python |
 | 9    | Oct-26  | [W#08 Fitting the Linear Model](material/M08.qmd)  <br> **Social Scientist Input:** [Ulrich Kühnen](https://constructor.university/faculty-member/ulrich-kuhnen), [Fabian Dehos](https://constructor.university/faculty-member/fabian-t-dehos)| Oct-29    | python | <!-- Categorical Predictors, More Predictors, Categorical Response, Logistic Regression -->
 | 10   | Nov-02  | [W#09 More Linear Model, Nonlinear Models, Logistic Regression](material/M09.qmd) <br> **Check-In: Final Project** <!--](https://forms.office.com/e/75qEdyZbim)--> | Nov-05    | python   |
-| 11   | Nov-09  | W#10 Overfitting, Clustering Algorithms  | Nov-12    | python       |
-| 12   | Nov-16  | W#11 Collaborative Git, More Prediction Modeling, Quantifying Uncertainty | Nov-19    | python  |
-| 13   | Nov-23  | W#12 Hypothesis Testing, Matrices, Probability | Nov-26    | python   |
-| 14   | Nov-30  | W#13 *To be announced.*                                      | Dec-03    | python |
+| 11   | Nov-09  | [W#10 Binary Prediction, Sensitivity and Specificity, Logistic Regression and a Decision Tree](material/M10.qmd)  | Nov-12    | python       |
+| 12   | Nov-16  | [W#11 Decision Trees, Overfitting, Clustering Algorithms](material/M11.qmd) | Nov-19    | python  |
+| 13   | Nov-23  | [W#12 Uncertainty, Bias and Variance, Hypothesis Tests, *Forrest Wisdom*](material/M12.qmd) | Nov-26    | python   |
+| 14   | Nov-30  | [W#13 Matrices, Probability](material/M13.qmd)  | Dec-03    | python |
 | 15   | Dec-07  | **Only Concepts** *Exam Preparation with a Mock Exam*        |          |        |
-| Exam |   | **The exam takes place as an online exam** in the date range marked in the [academic calendar]({{< var link.academic-calendar >}}) |  |  |
+| Exam | Dec-15  | 12:30-14:30 **120 minutes remote online exam** <!--in the date range marked in the [academic calendar]({{< var link.academic-calendar >}})--> |  |  |
 | Project |        | **Deadline for submission of the Final Project marked in the [academic calendar]({{< var link.academic-calendar >}})** |  |  |
 |      |        | *2027* |  |  |
-| 2nd <br> Exam |   | Those who fail the exam and those who are officially excused can sit in the second exam end of January 2027. <br> Date range marked in the [academic calendar]({{< var link.academic-calendar >}})  |   |   |
+| 2nd <br> Exam | Jan-26  | 11:00-13:00 Those who fail the exam and those who are officially excused can sit in the second exam. It is also remote online. <!--<br> End of January. Date range marked in the [academic calendar]({{< var link.academic-calendar >}})-->  |   |   |

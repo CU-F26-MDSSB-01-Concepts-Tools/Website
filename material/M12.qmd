@@ -4,7 +4,7 @@ title: "W#12"
 format: html
 ---
 
-## Collaborative Git, More Prediction Modeling, Quantifying Uncertainty, Crowd Wisdom {.unnumbered}
+## Uncertainty, Bias and Variance, Hypothesis Tests, *Forrest Wisdom* {.unnumbered}
 
 Reconsider the Lecture Material, consider the Additional Readings and Material, and check the Achievements for yourself. Work on the Homework Projects reach out for help if you get stuck.
 
@@ -20,22 +20,22 @@ Find the live recording in the [Course's Team's Recording Folder]({{< var teams.
 
 ## Additional Readings and Material  
 
-To come. 
+[There is only one test](https://nullworlds.andrewheiss.com/). Short article by Andrew Heiss about the universal pattern in all statistical tests. 
 
 
 ## Achievements
  
 You
 
-- [ ] have successfully worked on a collaborative Git where you pull commits from colleagues, scrutinized how the new content was merged into you local work, and pushed your own commits 
-- [ ] can explain cross-validation and a use case of it
-- [ ] can explain the idea of tuning hyper-parameters in prediction models
-- [ ] can explain how the random forest algorithm works and how it extends the idea of decision trees
-- [ ] you now about the idea of variable importance for more complex machine learning models like random forests, and why such postmethods are not 
+- [ ] you know what can be called a "model" and how this can mean things in different "granularity"
 - [ ] can explain the idea and process of bootstrapping to quantify the uncertainty of a statistic
 - [ ] know the difference between standard error and standard deviation
 - [ ] can interpret what 95% confidence interval means (also for other confidence levels than 95%)
 - [ ] can explain the relation of bias, variance, and MSE in the context of computing "crowd wisdom" estimates
+- [ ] can explain cross-validation and a use case of it
+- [ ] can explain the idea of tuning hyper-parameters in prediction models
+- [ ] can explain how the random forest algorithm works and how it extends the idea of decision trees
+- [ ] you now about the idea of variable importance for more complex machine learning models like random forests, and why such postmethods are not 
 
 ## Homework Projects Progress Guides
 

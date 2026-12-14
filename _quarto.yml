@@ -26,12 +26,14 @@ project:
     - lectures/W08.qmd
     - material/M09.qmd
     - lectures/W09.qmd
-    # - material/M10.qmd
-    # - lectures/W10.qmd
-    # - material/M11.qmd
-    # - lectures/W11.qmd
-    # - material/M12.qmd
-    # - lectures/W12.qmd
+    - material/M10.qmd
+    - lectures/W10.qmd
+    - material/M11.qmd
+    - lectures/W11.qmd
+    - material/M12.qmd
+    - lectures/W12.qmd
+    - material/M13.qmd
+    - lectures/W13.qmd
     
 execute:
   freeze: auto
@@ -41,8 +43,8 @@ website:
   announcement: 
     icon: fast-forward #info-circle
     dismissable: true
-    content: "**New here?**<br> Priority 1: **Come to class** in person! (As late arriving student: Come on Teams.) <br> Priority 2: **Become member of GitHub-Organization** [{{< var org.name >}}]({{< var org.link >}}) <br> Priority 3: Get your computer's [**Technical Setup**](setup.qmd) ready!"
-#"[**Data Science Tools Final Project Check-In**](https://forms.office.com/e/75qEdyZbim) open! Deadline Sat, Nov 8."
+    content: "{{< var link.final_project_checkin_survey >}} open!" #"[**Data Science Tools Final Project Check-In**](https://forms.office.com/e/75qEdyZbim) open! Deadline Thu, Nov 12."
+#"**New here?**<br> Priority 1: **Come to class** in person! (As late arriving student: Come on Teams.) <br> Priority 2: **Become member of GitHub-Organization** [{{< var org.name >}}]({{< var org.link >}}) <br> Priority 3: Get your computer's [**Technical Setup**](setup.qmd) ready!"
 #"All [Homework Projects](https://{{< var org.name >}}.github.io/Website/homework.html) listed. Tools module passing requirements specified in [Syllabus](https://{{< var org.name >}}.github.io/Website#tools-module).*"
     type: warning
     position: below-navbar
@@ -85,13 +87,13 @@ website:
           - text: "#W09"
             href: material/M09.qmd
           - text: "#W10"  
-            # href: material/M10.qmd
+            href: material/M10.qmd
           - text: "#W11"
-            # href: material/M11.qmd
+            href: material/M11.qmd
           - text: "#W12"
-            # href: material/M12.qmd
+            href: material/M12.qmd
           - text: "#W13"
-            # href: material/M13.qmd
+            href: material/M13.qmd
       - setup.qmd
       - literature.qmd
       # - text: "Onboarding Late-arriving"

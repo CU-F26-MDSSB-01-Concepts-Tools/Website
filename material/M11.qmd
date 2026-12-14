@@ -4,7 +4,7 @@ title: "W#11"
 format: html
 ---
 
-## Overfitting, Clustering Algorithms {.unnumbered}
+## Decision Trees, Overfitting, Clustering Algorithms {.unnumbered}
 
 Reconsider the Lecture Material, consider the Additional Readings and Material, and check the Achievements for yourself. Work on the Homework Projects reach out for help if you get stuck.
 
@@ -20,7 +20,7 @@ Find the live recording in the [Course's Team's Recording Folder]({{< var teams.
 
 ## Additional Readings and Material  
 
-Read sections of your interest in [Tidy Modeling with R](https://www.tmwr.org/). For example ab *Modeling Basics* and *Model Tuning*. 
+Read sections of your interest in [Tidy Modeling with R](https://www.tmwr.org/). For example *Modeling Basics* and *Model Tuning*. 
 
 
 
@@ -28,6 +28,10 @@ Read sections of your interest in [Tidy Modeling with R](https://www.tmwr.org/).
  
 You
 
+- [ ] can explain how a decision tree can make predictions in a regression problem
+- [ ] can explain and interpret the performance measures for regression problems: 
+    - [ ] root mean squared error (RMSE), you also know why the square root is taken
+    - [ ] R-squared
 - [ ] can explain the basic idea of the decision tree algorithm
 - [ ] can explain the phenomenon of overfitting and why it is hard to assess
 - [ ] know what a hyperparameter is in the context of statistical learning models

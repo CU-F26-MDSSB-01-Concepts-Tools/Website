@@ -1,0 +1,396 @@
+# Using linear models for theorizing effects
+
+Directed acyclic graphs (DAG) → equations → R → Tables (as for publications)
+
+## Basic idea
+
+- **Question:** What is the association between body mass and flipper length?
+- **Assumed direction:** `mass_kg` → `flipper_length_mm`
+- **Baseline model:** one outcome, one predictor, no adjustment
+
+`flipper_length_mm`$_i$ = $\alpha + \beta \cdot$`mass_kg`$_i + \varepsilon_i$
+
+---
+
+## Definitions
+
+Used in every DAG. The arrow A → B is the same in all graphs.
+
+<span style="color:#4C78A8;font-weight:bold">A</span> = `mass_kg` (body mass in kg, `body_mass_g / 1000`)
+
+<span style="color:#F58518;font-weight:bold">B</span> = `flipper_length_mm` (outcome)
+
+<span style="color:#54A24B;font-weight:bold">C</span> = `species` (Adelie, Chinstrap, Gentoo)
+
+---
+
+## Data preparation
+
+```{r}
+#| label: setup
+#| echo: true
+library(tidyverse)
+library(tidymodels)
+library(palmerpenguins)
+library(gt)
+
+peng <- penguins |>
+  drop_na(body_mass_g, flipper_length_mm, species) |>
+  mutate(mass_kg = body_mass_g / 1000)
+
+nrow(peng)
+```
+
+---
+
+## All DAGs
+
+Directed Acyclic Graphs for different models. These are "theoretical" claims. 
+
+::: {.columns}
+
+::: {.column width="25%"}
+**Basic**
+
+```{dot}
+//| code-fold: true
+//| fig-width: 2.4
+//| fig-height: 2
+digraph basic {
+  graph [rankdir=LR, bgcolor="transparent", nodesep=0.5, ranksep=0.8, fontname="Helvetica"]
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontcolor=white, color="#444444"]
+  edge  [color="#555555", arrowsize=0.8, fontname="Helvetica"]
+  A [label="A", fillcolor="#4C78A8"]
+  B [label="B", fillcolor="#F58518"]
+  A -> B [label="β"]
+}
+```
+:::
+
+::: {.column width="25%"}
+**Confounder**
+
+```{dot}
+//| code-fold: true
+//| fig-width: 2.4
+//| fig-height: 2
+digraph confounder {
+  graph [rankdir=LR, bgcolor="transparent", nodesep=0.5, ranksep=0.8, fontname="Helvetica"]
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontcolor=white, color="#444444"]
+  edge  [color="#555555", arrowsize=0.8, fontname="Helvetica"]
+  C [label="C", fillcolor="#54A24B"]
+  A [label="A", fillcolor="#4C78A8"]
+  B [label="B", fillcolor="#F58518"]
+  C -> A [label="a"]
+  C -> B [label="γ"]
+  A -> B [label="β"]
+}
+```
+:::
+
+::: {.column width="25%"}
+**Mediator**
+
+```{dot}
+//| code-fold: true
+//| fig-width: 2.4
+//| fig-height: 2
+digraph mediator {
+  graph [rankdir=LR, bgcolor="transparent", nodesep=0.5, ranksep=0.8, fontname="Helvetica"]
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontcolor=white, color="#444444"]
+  edge  [color="#555555", arrowsize=0.8, fontname="Helvetica"]
+  C [label="C", fillcolor="#54A24B"]
+  A [label="A", fillcolor="#4C78A8"]
+  B [label="B", fillcolor="#F58518"]
+  C -> A [label="a"]
+  A -> B [label="b"]
+  C -> B [label="c′"]
+}
+```
+:::
+
+::: {.column width="25%"}
+**Moderator**
+
+```{dot}
+//| code-fold: true
+//| fig-width: 2.4
+//| fig-height: 2
+digraph moderator {
+  graph [rankdir=LR, bgcolor="transparent", nodesep=0.5, ranksep=0.8, fontname="Helvetica"]
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontcolor=white, color="#444444"]
+  edge  [color="#555555", arrowsize=0.8, fontname="Helvetica"]
+  C [label="C", fillcolor="#54A24B"]
+  A [label="A", fillcolor="#4C78A8"]
+  B [label="B", fillcolor="#F58518"]
+  mid [shape=point, width=0.15, color="#777777"]
+  A -> mid [arrowhead=none, label="β"]
+  mid -> B
+  C -> mid [style=dashed, color="#54A24B", label="δ"]
+  C -> B [label="γ"]
+}
+```
+:::
+
+:::
+
+Mediator and confounder use the same graph. The role depends on which variable is the treatment: with A as treatment, C is a confounder; with C as treatment, A is a mediator.
+
+---
+
+## Basic: DAG, equation, R
+
+```{dot}
+//| code-fold: true
+//| fig-width: 4
+//| fig-height: 2
+digraph basic {
+  graph [rankdir=LR, bgcolor="transparent", nodesep=0.5, ranksep=0.8, fontname="Helvetica"]
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontcolor=white, color="#444444"]
+  edge  [color="#555555", arrowsize=0.8, fontname="Helvetica"]
+  A [label="A\nmass_kg", fillcolor="#4C78A8"]
+  B [label="B\nflipper_length_mm", fillcolor="#F58518"]
+  A -> B [label="β"]
+}
+```
+
+`flipper_length_mm`$_i$ = $\alpha + \beta \cdot$`mass_kg`$_i + \varepsilon_i$
+
+```{r}
+#| label: basic-model
+#| code-fold: true
+m_basic <- linear_reg() |>
+  fit(flipper_length_mm ~ mass_kg, data = peng)
+
+tidy(m_basic)
+```
+
+---
+
+## Confounder: DAG, equation, R
+
+```{dot}
+//| code-fold: true
+//| fig-width: 4
+//| fig-height: 2.5
+digraph confounder {
+  graph [rankdir=LR, bgcolor="transparent", nodesep=0.5, ranksep=0.8, fontname="Helvetica"]
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontcolor=white, color="#444444"]
+  edge  [color="#555555", arrowsize=0.8, fontname="Helvetica"]
+  C [label="C\nspecies", fillcolor="#54A24B"]
+  A [label="A\nmass_kg", fillcolor="#4C78A8"]
+  B [label="B\nflipper_length_mm", fillcolor="#F58518"]
+  C -> A [label="a"]
+  C -> B [label="γ"]
+  A -> B [label="β"]
+}
+```
+
+`mass_kg`$_i$ = $a_0 + a \cdot$`species`$_i + e_{1i}$
+
+`flipper_length_mm`$_i$ = $\alpha + \beta \cdot$`mass_kg`$_i + \gamma \cdot$`species`$_i + e_{2i}$
+
+```{r}
+#| label: confounder-models
+#| code-fold: true
+m_conf <- linear_reg() |>
+  fit(flipper_length_mm ~ mass_kg + species, data = peng)
+
+a_conf <- linear_reg() |>
+  fit(mass_kg ~ species, data = peng)
+
+tidy(m_conf)
+tidy(a_conf)
+```
+
+---
+
+## Mediator: DAG, equation, R
+
+Same graph as the confounder slide. Here the treatment is C (species) and A (mass) is the mediator.
+
+```{dot}
+//| code-fold: true
+//| fig-width: 4
+//| fig-height: 2.5
+digraph mediator {
+  graph [rankdir=LR, bgcolor="transparent", nodesep=0.5, ranksep=0.8, fontname="Helvetica"]
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontcolor=white, color="#444444"]
+  edge  [color="#555555", arrowsize=0.8, fontname="Helvetica"]
+  C [label="C\nspecies", fillcolor="#54A24B"]
+  A [label="A\nmass_kg", fillcolor="#4C78A8"]
+  B [label="B\nflipper_length_mm", fillcolor="#F58518"]
+  C -> A [label="a"]
+  A -> B [label="b"]
+  C -> B [label="c′"]
+}
+```
+
+`mass_kg`$_i$ = $a_0 + a \cdot$`species`$_i + e_{1i}$
+
+`flipper_length_mm`$_i$ = $c_0 + c' \cdot$`species`$_i + b \cdot$`mass_kg`$_i + e_{2i}$
+
+Total effect of species contrast $k$: $c'_k + a_k b$. Indirect effect: $a_k b$.
+
+```{r}
+#| label: mediator-models
+#| code-fold: true
+m_total <- linear_reg() |>
+  fit(flipper_length_mm ~ species, data = peng)
+
+m_direct <- linear_reg() |>
+  fit(flipper_length_mm ~ species + mass_kg, data = peng)
+
+a_med <- linear_reg() |>
+  fit(mass_kg ~ species, data = peng)
+
+tidy(m_total)
+tidy(m_direct)
+```
+
+---
+
+## Moderator: DAG, equation, R
+
+```{dot}
+//| code-fold: true
+//| fig-width: 4
+//| fig-height: 2.5
+digraph moderator {
+  graph [rankdir=LR, bgcolor="transparent", nodesep=0.5, ranksep=0.8, fontname="Helvetica"]
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontcolor=white, color="#444444"]
+  edge  [color="#555555", arrowsize=0.8, fontname="Helvetica"]
+  C [label="C\nspecies", fillcolor="#54A24B"]
+  A [label="A\nmass_kg", fillcolor="#4C78A8"]
+  B [label="B\nflipper_length_mm", fillcolor="#F58518"]
+  mid [shape=point, width=0.15, color="#777777"]
+  A -> mid [arrowhead=none, label="β"]
+  mid -> B
+  C -> mid [style=dashed, color="#54A24B", label="δ"]
+  C -> B [label="γ"]
+}
+```
+
+`flipper_length_mm`$_i$ = $\alpha + \beta \cdot$`mass_kg`$_i + \gamma \cdot$`species`$_i + \delta \cdot ($`mass_kg`$_i \times$`species`$_i) + \varepsilon_i$
+
+Slope of mass in species $s$: $\beta + \delta_s$, with $\delta_{\text{Adelie}} = 0$.
+
+```{r}
+#| label: moderator-model
+#| code-fold: true
+m_mod <- linear_reg() |>
+  fit(flipper_length_mm ~ mass_kg * species, data = peng)
+
+tidy(m_mod)
+```
+
+---
+
+## Table: nested models (confounder)
+
+```{r}
+#| label: table-confounder
+#| code-fold: true
+coef_cell <- function(fit, label) {
+  tidy(fit) |>
+    mutate(
+      model = label,
+      cell = sprintf("%.2f (%.2f)", estimate, std.error)
+    ) |>
+    select(term, model, cell)
+}
+
+bind_rows(
+  coef_cell(m_basic, "(1)"),
+  coef_cell(m_conf, "(2)")
+) |>
+  pivot_wider(names_from = model, values_from = cell) |>
+  mutate(across(all_of(c("(1)", "(2)")), \(x) replace_na(x, ""))) |>
+  gt() |>
+  tab_header(title = "Flipper length (mm) on body mass") |>
+  cols_label(term = "Term") |>
+  tab_footnote(
+    footnote = paste0(
+      "N = ",
+      nrow(peng),
+      " in both columns. SE in parentheses."
+    )
+  )
+```
+
+---
+
+## Table: mediator decomposition
+
+```{r}
+#| label: table-mediator
+#| code-fold: true
+total <- tidy(m_total) |>
+  filter(str_detect(term, "species")) |>
+  select(term, total = estimate)
+
+direct <- tidy(m_direct) |>
+  filter(str_detect(term, "species")) |>
+  select(term, direct = estimate)
+
+total |>
+  left_join(direct, by = "term") |>
+  mutate(indirect = total - direct) |>
+  mutate(across(where(is.numeric), \(x) round(x, 2))) |>
+  gt() |>
+  tab_header(title = "Species effect on flipper length (mm)") |>
+  cols_label(
+    term = "Species contrast (vs. Adelie)",
+    total = "Total",
+    direct = "Direct (mass held)",
+    indirect = "Indirect (via mass)"
+  )
+```
+
+---
+
+## Table: moderator model
+
+```{r}
+#| label: table-moderator
+#| code-fold: true
+tidy(m_mod) |>
+  mutate(
+    estimate = round(estimate, 2),
+    std.error = round(std.error, 2),
+    p.value = round(p.value, 3)
+  ) |>
+  select(term, estimate, std.error, p.value) |>
+  gt() |>
+  tab_header(title = "Flipper length (mm): mass × species") |>
+  cols_label(
+    term = "Term",
+    estimate = "Estimate",
+    std.error = "SE",
+    p.value = "p"
+  )
+```
+
+---
+
+## Table: slope of mass by species
+
+```{r}
+#| label: table-slopes
+#| code-fold: true
+b <- tidy(m_mod) |> select(term, estimate)
+b_mass <- b$estimate[b$term == "mass_kg"]
+
+tibble(
+  species = c("Adelie", "Chinstrap", "Gentoo"),
+  slope_mm_per_kg = c(
+    b_mass,
+    b_mass + b$estimate[b$term == "mass_kg:speciesChinstrap"],
+    b_mass + b$estimate[b$term == "mass_kg:speciesGentoo"]
+  )
+) |>
+  mutate(slope_mm_per_kg = round(slope_mm_per_kg, 2)) |>
+  gt() |>
+  tab_header(title = "Flipper length per kg of body mass, by species") |>
+  cols_label(species = "Species", slope_mm_per_kg = "Slope (mm/kg)")
+```

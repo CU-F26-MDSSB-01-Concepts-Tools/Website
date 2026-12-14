@@ -1,0 +1,13 @@
+"There are so many different names for the variable to predict with a prediction model. When do I us target, dependent, response, and outcome? Are there more?"
+
+"OK, now names for the independent variables."
+
+"I do not really get why fitting a linear model it is called "regression". It sounds somehow negative like the opposite or progression? Don't we want to make progress? The word also seems unrelated to statistics or machine learning?" 
+
+"I am struggling to understand what a model is. In particular in models to learn from data. There seem to be many levels of specification. Is it a label like "linear regression model", or an equation? Or a list of coefficients? Is it a function? I need systematic overview."
+
+"What does it mean when a prediction model is deterministic or stochastic? How can I explore this?"
+
+"What is the Age-Period-Cohort problem? Define the terms and explain the problems. I heard some people say cohort effects do not exist. Does it makes sense?"
+
+From Prototype to Scalable AI Solutions: Inside Simon-Kucher's Elevate Lab – Simon-Kucher

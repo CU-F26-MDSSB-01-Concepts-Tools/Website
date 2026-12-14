@@ -1,5 +1,5 @@
 ---
-title: "W#10: Prediction (Building a Spam Filter), Classification and Regression with Decision Trees"
+title: "W#10: Binary Prediction, Sensitivity and Specificity, Logistic Regression and a Decision Tree"
 author: Jan Lorenz
 format: 
   revealjs: 
@@ -7,26 +7,146 @@ format:
     toc: true
     toc-depth: 1
     slide-number: true
+    scrollable: true
     chalkboard: 
       buttons: true
     preview-links: false
     logo: img/ConstructorUniversity.png
     footer: "MDSSB-DSCO-02: Data Science Concepts"
-bibliography: "/home/janlo/Documents/literature/litlorenz_zot.bib"
-editor_options: 
-  chunk_output_type: console
 ---
 
 ## Packages used here
 
 ```{r}
 #| echo: true
+#| warning: false
 library(tidyverse)
 library(tidymodels)
 library(rpart.plot)
 library(openintro)
 library(palmerpenguins)
 ```
+
+# Sensitivity and specificity
+
+- Two **performance** measures for a **prediction** model with **binary** outcome. 
+- Also called a **binary classifier**. 
+
+## False positive and negative {.smaller}
+
+|                         | Email labelled spam           | Email labelled not spam       |
+|-------------------------|-------------------------------|-------------------------------|
+| **Email is spam**       | True positive                 | False negative (Type 2 error) |
+| **Email is not spam**   | False positive (Type 1 error) | True negative                 |
+
+
+## Confusion matrix
+
+More general: [**Confusion matrix**](https://en.wikipedia.org/wiki/Confusion_matrix)
+of statistical classification: 
+
+![](img/confusion_small.png)
+
+## Sensitivity and specificity {.smaller}
+
+:::: {.columns}
+
+::: {.column width='40%'}
+![](img/confusion_small.png)
+:::
+
+::: {.column width='60%'}
+**Sensitivity** is the *true positive rate*: TP / (TP + FN)  
+**Specificity** is the *true negative rate*: TN / (TN + FP)
+:::
+
+::::
+
+
+For spam a *positive* case is an email labelled as *spam*: 
+
+**Sensitivity:** Fraction of emails *labelled as* spam among all emails which *are* spam.  
+Low sensitivity $\to$ More false negatives $\to$ More spam in you inbox!
+
+**Specificity:** Fraction of emails *labelled as not* spam among all emails which *are not* spam.  
+Low specificity $\to$ More false positives $\to$ More relevant emails in spam folder!
+
+. . .
+
+If you were designing a spam filter, would you want sensitivity and specificity to be high or low? 
+What are the trade-offs associated with each decision? 
+
+
+## COVID-19 tests {.smaller}
+
+A COVID-19 test is called *positive* when it indicates the presence of the virus.
+
+*What is the sensitivity of a test?*
+
+. . . 
+
+Probability that the test is positive when the tested person has COVID. (True positive rate.)
+
+. . .
+
+*What is the specificity of a test?*
+
+. . . 
+
+Probability that test is negative give the tested person does not have COVID. (True negative rate.)
+
+Emprically: Sensitivity ~90%, Specificity ~99%. What does that mean?  
+
+::: {.incremental}
+- When you don't have COVID the test is more likely correct, than when you have COVID. 
+- Specificity and sensitivity do not tell something about the probability to have COVID when the test is positive!
+- Also not about the probability to not have COVID when the test is negative.
+:::
+
+
+## Another view and Context
+
+::: {.columns}
+
+::: {.column width=30%}
+![](https://upload.wikimedia.org/wikipedia/commons/5/5a/Sensitivity_and_specificity_1.01.svg)
+:::
+
+::: {.column .fragment}
+::: {.incremental}
+- Thinking about sensitivity and specificity is related to thinking in **conditional probability**:  
+Something is the case ***given*** that something else was the case. 
+- In Machine Learning, Sensitivity is also called **Recall**. 
+- The concept is for binary prediction not numerical ones. It is about a positive and a negative outcome. 
+:::
+:::
+
+:::
+
+
+
+# Prediction
+
+## Prediction vs. Explanation {.smaller}
+
+**Explanation** and **Prediction** are different **Modelling Mindsets**^[From Molnar, C. (2022). Modeling mindsets: The many cultures of learning from data. Christoph Molnar c/o Mucbook Clubhouse.].
+
+- With an *Explanatory Mindset* we want to understand the relationship between the predictors and the outcome.
+    - We interpret coefficients
+    - We ask what variance can be explained by a linear model or a PCA
+
+. . .
+
+- With a *Predictive Mindset* we want to predict the outcome for new observations.
+    - We use the model to predict the outcome for new observations
+    - We ask how well we can predict the outcome for new observations
+    - We may ignore why the model works
+    
+. . .
+
+**Important:** The mindsets are different but may use the same models!
+
+
 
 ## Prediction Example: Building a spam filter {.smaller}
 
@@ -43,6 +163,16 @@ library(palmerpenguins)
 . . .
 
 - A simple approach: choose a single threshold probability and any email that exceeds that probability is flagged as spam
+
+## Recall: Logistic Regressions
+
+::: {.incremental}
+- A model where the target variable is binary.
+- Instead of predicting the 0 and 1, we predict a probability for 1
+- The **logit function** can transfrom a probability (range 0 to 1) to the log-odds (range -$\inf$ to $+\inf$).
+- With this setup, we fit a **linear model** estimating coefficents for various predictors
+- The predicted values are the log-odds and we can transform them back to probabilities with the **logistic function**
+:::
 
 ## Emails: Use all predictors {.smaller}
 
@@ -69,7 +199,7 @@ We treat the warning later.
 . . . 
 
 - Getting it right is **harder**
-  - There is no guarantee the model estimates you have are correct
+  - There is no guarantee the predicted values are correct
   - Or that your model will perform as well with **new data** as it did with your sample data
 
 
@@ -81,6 +211,7 @@ In a one predictor model we can show both visually:
 
 ```{r}
 #| echo: true
+#| warning: false
 #| code-fold: true
 lm_fit <- linear_reg() |>
   set_engine("lm") |>
@@ -121,6 +252,7 @@ This is simulated data.
 - There are several steps to create a useful prediction model: parameter estimation, model selection, performance assessment, etc.
 - Doing all of this on the entire data we have available can lead to **overfitting**.
 
+. . . 
 
 **Solution:** We subsets our data for different tasks, as opposed to allocating all data to parameter estimation (as we have done so far). 
 
@@ -200,14 +332,17 @@ email_fit <- logistic_reg() |>
 We get a warning and should explore the reasons for 0 or 1 probability. 
 
 ::: aside
-- A deeper looking into the predicted probabilities (not shown here) shows that 4 cases are predicted to be spam with 100% probability, as well as 864 cases are predicted to be not spam with 100% probability. 
+- A deeper looking into the predicted probabilities (not shown here) shows that 4 cases are predicted to be spam with 100% probability, acs well as 864 cases are predicted to be not spam with 100% probability. 
 - Note: The `dplyr` function `near` was used to assess if predicted probabilities were one. 
 - This is usually undesirable. Hence the warning. 
 :::
 
 ## Look at categorical predictors
 
+How is spam distributed within these variables?
+
 ```{r}
+#| code-fold: true
 factor_predictors <- train_data |>
   select(where(is.factor), -spam) |>
   names()
@@ -253,7 +388,7 @@ p_to_multiple +
   p_re_subj +
   p_urgent_subj +
   p_number +
-  plot_layout(ncol = 4, guides = "collect") &
+  plot_layout(nrow = 2, guides = "collect") &
   theme(axis.title.y = element_blank())
 ```
 
@@ -295,6 +430,8 @@ train_data |> count(spam, sent_email)
 
 ## Look at numerical variables {.smaller}
 
+What is mean and standard deviation separated by spam and not spam?
+
 ```{r}
 #| echo: true
 #| output-location: column
@@ -326,7 +463,7 @@ email_fit <- logistic_reg() |>
   )
 ```
 
-We still get a warning, but without very high coefficients. 
+We still get a warning, but the deeper analysis (see below) shows that we can no go on. 
 
 ::: aside
 A deeper analysis shows that now only two cases are predicted not spam with 100% probability. 
@@ -1200,323 +1337,3 @@ peng_tree_pred |>
 
 - The logistic regression has more correct predictions. 
 - [Warning:]{style='color:red;'} The function `conf_mat` (from `yardstick` of `tidymodels`) shows the transposed confusion matrix compared with [Wikipedia:Confusion Matrix](https://en.wikipedia.org/wiki/Confusion_matrix). In `conf_mat`, the *true conditions* are in columns. The wikipedia convention is that columns are the *predicted conditions*. 
-
-
-# Regression: Compare linear regression and decision tree
-
-## Purpose of the section {.smaller}
-
-- Go again through the modeling workflow (with `
-tidymodels
-`) and see that large parts are identical
-- Look again at the coefficients of a linear model
-- See how the decision tree looks like for a regression problem
-- Compare the two most common performance measures for regression models: Root Mean Squared Error (RMSE) and R-squared
-
-## Specify recipe and models {.smaller}
-
-- We specify a recipe to predict `body_mass_g` with all available variables in `penguins` and put it in a workflow
-    - Typically, more pre-processing steps are specified here, but we are mostly fine
-
-```{r}
-#| echo: true
-peng_recipe2 <- recipe(body_mass_g ~ ., data = penguins) |>
-  step_rm(year)
-peng_workflow2 <- workflow() |>
-  add_recipe(peng_recipe2)
-```
-
-We can re-use the split and the training and test set. 
-
-
-. . .
-
-:::: {.columns}
-
-::: {.column width='50%'}
-
-**Linear Regression**
-
-```{r}
-#| echo: true
-peng_linreg <- linear_reg() |>
-  set_engine("lm")
-```
-
-:::
-
-::: {.column width='50%'}
-
-**Decision Tree**
-
-```{r}
-#| echo: true
-peng_regtree <- decision_tree() |>
-  set_engine("rpart") |>
-  set_mode("regression")
-```
-
-:::
-::::
-
-
-## Fit Regression Models {.smaller}
-
-:::: {.columns}
-
-::: {.column width='50%'}
-**Linear Regression**
-
-```{r}
-#| echo: true
-peng_linreg_fit <- peng_workflow2 |>
-  add_model(peng_linreg) |>
-  fit(data = peng_train)
-```
-
-:::
-
-::: {.column width='50%'}
-**Decision Tree**
-
-```{r}
-#| echo: true
-peng_regtree_fit <- peng_workflow2 |>
-  add_model(peng_regtree) |>
-  fit(data = peng_train)
-```
-
-:::
-
-::::
-
-
-## Look at fitted linear regression {.smaller}
-
-:::: {.columns}
-
-::: {.column width='60%'}
-
-```{r}
-#| echo: true
-peng_linreg_fit |> tidy()
-```
-
-:::
-
-::: {.column width='40%'}
-- What do the categorical predictors tell us? Which are signigficant?
-- What do the numerical predictors tell us? Which are signigficant?
-:::
-
-::::
- 
-. . . 
-
-
-**Categorical predictors:** We have 3 `species`, 3 `island` and 2 `sex`. So, we see
-5 new variables. Species and sex are significant, but islands not.
-
-**Numerical predictors:** All 3 are significant.
-
-
-## Show rules {.smaller}
-
-```{r}
-#| echo: true
-rpart.rules(peng_regtree_fit$fit$fit$fit, roundint = FALSE)
-```
-
-- For each terminal node a certain value is predicted (the mean of the remaining penguins)
-
-
-## Visualize tree {.smaller}
-
-```{r}
-#| echo: true
-rpart.plot(peng_regtree_fit$fit$fit$fit, roundint = FALSE, tweak = 1.5)
-```
-
-How to read?
-
-- The percentage is the fraction of the total cases in this group
-- The number is the predicted outcome (mean body mass) at this decision node
-
-
-## Make predictions for test data {.smaller}
-
-:::: {.columns}
-
-::: {.column width='65%'}
-**Linear Regression**
-
-```{r}
-#| echo: true
-peng_linreg_pred <-
-  predict(peng_linreg_fit, peng_test) |>
-  bind_cols(peng_test)
-peng_linreg_pred |>
-  select(.pred, body_mass_g, everything()) |>
-  slice(10 * (1:10)) # show selected rows
-```
-
-:::
-
-::: {.column width='35%'}
-**Decision Tree**
-
-```{r}
-#| echo: true
-peng_regtree_pred <-
-  predict(peng_regtree_fit, peng_test) |>
-  bind_cols(peng_test)
-peng_regtree_pred |>
-  select(.pred, body_mass_g, species, sex) |>
-  slice(10 * (1:10)) # show same selected rows
-```
-
-:::
-
-::::
-
-## Regression Performance Evaluation {.smaller}
-
-[**R-squared**]{style='color:blue;'}: Percentage of variability in `body_mass_g` explained by the model
-
-:::: {.columns}
-
-::: {.column width='50%'}
-**Linear Regression**
-
-```{r}
-#| echo: true
-rsq(peng_linreg_pred, truth = body_mass_g, estimate = .pred)
-```
-
-:::
-
-::: {.column width='50%'}
-
-**Decision Tree**
-
-```{r}
-#| echo: true
-rsq(peng_regtree_pred, truth = body_mass_g, estimate = .pred)
-```
-
-:::
-
-::::
-
-[**Root Mean Squared Error (RMSE)**:]{style='color:blue;'} $\text{RMSE} = \sqrt{\frac{1}{n}\sum_{i = 1}^n (y_i - \hat{y}_i)^2}$  
-where $\hat{y}_i$ is the predicted value and $y_i$ the true value. (The name RMSE is descriptive.)
-
-:::: {.columns}
-
-::: {.column width='50%'}
-```{r}
-#| echo: true
-rmse(peng_linreg_pred, truth = body_mass_g, estimate = .pred)
-```
-
-:::
-
-::: {.column width='50%'}
-
-```{r}
-#| echo: true
-rmse(peng_regtree_pred, truth = body_mass_g, estimate = .pred)
-```
-
-:::
-
-::::
-
-Which model is better in prediction? [**Linear regression.** The R-squared is higher.]{.fragment}
-
-
-## Should RMSE be high or low? {.smaller}
-
-. . .
-
-**Low. The lower the error, the better the model's prediction.**
-
-It is the other way round than R-squared! Do not confuse them.
-
-. . .
-
-Notes: 
-
-- The common method to fit a linear model is the *ordinary least squares* (OLS) method
-- That means the fitted parameters should deliver the lowest possible sum of squared errors (SSE) between predicted and observed values. 
-- Minimizing the sum of squared errors (SSE) is identical to minimizing the mean of squared errors (MSE) because it only adds the factor $1/n$.
-- Minimizing the mean of squared errors (MSE) is identical to minimizing the root mean of squared errors (RMSE) because the square root is strictly monotone function.
-
-Conclusion: RMSE can be seen as a definition of the OLS optimization goal. 
-
-## Interpreting RMSE {.smaller}
-
-In contrast to R-squared, RMSE can only be interpreted with knowledge about the range and of the response variable! It also has the same unit (grams for `body_mass_g`).
-
-
-```{r}
-#| echo: true
-#| output-location: column
-#| fig-height: 1.8
-peng_test |>
-  ggplot(aes(x = body_mass_g, fill = species)) +
-  geom_histogram(binwidth = 50) +
-  theme_minimal(base_size = 20)
-```
-
-```{r}
-#| echo: true
-#| output-location: column
-#| fig-height: 1.8
-peng_linreg_pred |>
-  ggplot(aes(x = .pred, fill = species)) +
-  geom_histogram(binwidth = 50) +
-  theme_minimal(base_size = 20)
-```
-
-```{r}
-#| echo: true
-#| output-location: column
-#| #| fig-height: 1.8
-peng_regtree_pred |>
-  ggplot(aes(x = .pred, fill = species)) +
-  geom_histogram(binwidth = 50) +
-  theme_minimal(base_size = 20)
-```
-
-
-
-The RMSE shows many grams predicted values deviate from the true value on average. (Taking the squaring of differences and root of the average into account.)
-
-# What do we mean by "model"? How to be specific
-
-## "Model" in Statistical Learning {.smaller}
-
-We already had the difference between *variable-based* and *agent-based* models in earlier lectures.
-
-But even in the variable-based model setting of **statistical learning**, the term *model* can be more or less abstract: 
-
-1. Very general: $Y = f(X_1, \dots, X_m) + \varepsilon$ where $Y$ is the response variable and $X_i$ are features which we put in our **model**: the abstract and unknown function $f$.   
-$\varepsilon$ is the *error* which we can never explain usually do not know. 
-2. More specific: The **model** $f$ could already be of a specific type, like *logistic regression*, a *decision tree* or other functional forms. As this need not be the *real* function we may call it *assumed model* $\hat f$   For example a linear model $\hat f(X_1, \dots, X_m) = \beta_0 + \beta_1 X_1 + \dots + \beta_m X_m + \varepsilon$. Now, the model has specified parameters which values are unknown. 
-
-
-## More specific: Fitted model {.smaller}
-
-3. Fitted model: When we have a data set with values for $Y, X_1, \dots, X_m$ we can fit values for the parameters $\hat\beta_0, \dots, \hat\beta_m$ to the data. This is the *fitted model* $\hat f$. This is called parameter estimation: We estimate $\hat\beta_0, \dots, \hat\beta_m$ with the hope that they match the *real* values $\beta_0, \dots, \beta_m$ and that the linear model $\hat f$ matches the *real* function $f$. 
-4. Now we could specify further to fit a specific parameterized model with a specific algorithm, and a specific set of hyperparameters, and maybe more ...
-    
-Sometimes model means only a certain aspect of all these, for example the *formula* like `sex ~ bill_length_mm + bill_depth_mm + flipper_length_mm + body_mass_g + species + island`
-
-. . .
-
-[Take away:]{style='color:blue;'} "Model" can mean things with very different granularity. That is OK because they are all related and all fit the definition of being a **simplified representation of reality**. 
-
-[**Be prepared to specify what you mean when you are talking about a model.**]{style='color:blue;'}
-
-
